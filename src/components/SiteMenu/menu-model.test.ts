@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { MENU_ENTRIES, MENU_SECTIONS, currentMark, inSection, isHere } from './menu-model.ts';
 import { MENU_SECTION_PROMOS } from '../../data/menu-featured.ts';
 
@@ -96,4 +97,15 @@ test('plain links and their analytics ids', () => {
 	assert.deepEqual([guides!.more!.href, guides!.more!.id], ['/mqtt/', 'learn-link']);
 	assert.equal(isHere('/pricing/', '/pricing/'), true);
 	assert.equal(isHere('/pricing/', '/'), false);
+});
+
+// The components are upstream's apart from their `aria-current` marks, so a cherry-pick that takes
+// upstream's side would drop the marks with nothing else failing. Read as text: `node --test` can't load
+// `.astro` files.
+test('the row and the sheet mark the current page and section with currentMark() and inSection()', () => {
+	for (const file of ['SiteMenu.astro', 'SiteMenuSheet.astro']) {
+		const source = readFileSync(new URL(`./${file}`, import.meta.url), 'utf8');
+		assert.match(source, /aria-current=\{currentMark\(pathname, item\.href\)\}/, file);
+		assert.match(source, /aria-current=\{inSection\(pathname, sub\) \? 'true' : undefined\}/, file);
+	}
 });
