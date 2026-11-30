@@ -567,7 +567,15 @@ const pathname = Astro.url.pathname;
 		});
 
 		document.addEventListener('keydown', (e) => {
-			if (e.key !== 'Escape' || !sheetOpen() || e.defaultPrevented || searchOpen()) return;
+			// A modal <dialog> on top (cookie preferences, opened from the cookie card over the sheet) closes itself.
+			if (
+				e.key !== 'Escape' ||
+				!sheetOpen() ||
+				e.defaultPrevented ||
+				searchOpen() ||
+				document.querySelector('dialog:modal')
+			)
+				return;
 			e.preventDefault();
 			if (!backToList()) closeSheet(true);
 		});
@@ -1614,9 +1622,12 @@ const pathname = Astro.url.pathname;
 	}
 
 	// The cookie card stays over the open sheet (`CookieConsent`), pinned to the bottom of the viewport, and
-	// would cover the foot's Sign in and Try for free: the sheet ends above the card instead.
-	:root[data-cc-open] .sm__sheet {
-		padding-bottom: var(--cc-cover, 0px);
+	// would cover the foot's Sign in and Try for free: the sheet ends above the card instead. Only where the foot
+	// shows: on a wider, short window (a phone held sideways) the card would leave the sheet no room at all.
+	@include width-below($bar-compact-below) {
+		:root[data-cc-open] .sm__sheet {
+			padding-bottom: var(--cc-cover, 0px);
+		}
 	}
 
 	// The footer's Sign in and Try for free are styled with the header's buttons, in `HeaderContent`.

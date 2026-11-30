@@ -215,11 +215,10 @@ import {
 		cursor: pointer;
 	}
 
-	// The strip at the bottom of the viewport that the card takes up while it shows. The open menu sheet
-	// (`SiteMenu`) ends above it, so the card does not cover the sheet's Sign in and Try for free.
+	// Below `md` the card is a strip across the bottom of the viewport: `--cc-cover` is the height it takes up
+	// while it shows. On phones the open menu sheet (`SiteMenu`) ends above it, so the card does not cover the
+	// sheet's Sign in and Try for free.
 	:root[data-cc-open] {
-		--cc-cover: calc(var(--cc-card-h, 0px) + 20px);
-
 		@include media-down(md) {
 			--cc-cover: calc(var(--cc-card-h, 0px) + 8px);
 		}
