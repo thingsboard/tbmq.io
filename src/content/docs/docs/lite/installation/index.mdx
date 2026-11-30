@@ -153,6 +153,13 @@ Upgrade by recreating the container with the new image and the same volume:
 
    <Code code={upgradeCmd} lang="bash" />
 
+   The `docker run` line is the install command with the new tag. Run it with the options the broker was started
+   with: the same `-e` settings and the same `-v` mounts. Without them the new container drops those settings, and a
+   broker that kept its data in a bind mount starts on an empty `tbmq-lite` volume instead.
+
+   With Compose, set the new tag in `docker-compose.yml` and run `docker compose up -d` instead: Compose pulls the
+   image and recreates the container on the same volume.
+
 3. **Check the log.**
 
    On start the broker upgrades the store when the new version needs it. Before it changes anything, it takes a

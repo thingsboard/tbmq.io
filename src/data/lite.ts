@@ -50,13 +50,18 @@ export function liteRunCmd({
 	].join(' \\\n  ');
 }
 
-/** The same container as a Compose file. `env` maps a variable to its value. */
+/**
+ * The same container as a Compose file. `env` maps a variable to its value. The container and the volume
+ * are named outright: Compose would otherwise prefix both with the project, and every other command
+ * (logs, backup, restore, upgrade) addresses them as `tbmq-lite`.
+ */
 export function liteComposeFile(env: Record<string, string> = {}): string {
 	const settings = Object.entries(env);
 	return [
 		'services:',
 		`  ${NAME}:`,
 		`    image: ${IMAGE}:${TBMQ_LITE_VER}`,
+		`    container_name: ${NAME}`,
 		`    restart: ${RESTART}`,
 		'    ports:',
 		...PORTS.map((port) => `      - "${port}:${port}"`),
@@ -66,6 +71,7 @@ export function liteComposeFile(env: Record<string, string> = {}): string {
 		'',
 		'volumes:',
 		`  ${VOLUME}:`,
+		`    name: ${VOLUME}`,
 	].join('\n');
 }
 

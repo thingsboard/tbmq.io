@@ -62,13 +62,14 @@ test('the upgrade pulls the image it then runs, and replaces the container of th
 	);
 });
 
-test('the Compose file publishes the ports of the run command and mounts the same volume', () => {
+test('the Compose file names the container and the volume as the run command does, with the same ports', () => {
 	assert.equal(
 		liteComposeFile({ TBMQ_ADMIN_PASSWORD: 'choose-a-strong-password' }),
 		[
 			'services:',
 			'  tbmq-lite:',
 			`    image: ${IMAGE}`,
+			'    container_name: tbmq-lite',
 			'    restart: unless-stopped',
 			'    ports:',
 			'      - "1883:1883"',
@@ -81,6 +82,7 @@ test('the Compose file publishes the ports of the run command and mounts the sam
 			'',
 			'volumes:',
 			'  tbmq-lite:',
+			'    name: tbmq-lite',
 		].join('\n')
 	);
 	assert.ok(!liteComposeFile().includes('environment:'), 'no environment block without settings');

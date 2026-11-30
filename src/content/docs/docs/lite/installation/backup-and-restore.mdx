@@ -65,6 +65,9 @@ broker does not back itself up: schedule backups and keep them off the host.
 A backup holds the BCrypt hashes of the client and user passwords and the broker's token signing key. Store it like
 a secret.
 
+The commands on this page use the container and the volume of the install guide, both named `tbmq-lite`. If the
+broker keeps its data in a bind mount, put the host directory in place of `tbmq-lite` in `-v tbmq-lite:/data`.
+
 ## Back up a running broker
 
 ### From the UI
