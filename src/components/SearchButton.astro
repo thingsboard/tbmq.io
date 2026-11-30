@@ -226,6 +226,30 @@ import Kbd from '@components/ui/Kbd.astro';
 		// Esc to close — no-op when modal isn't built yet.
 		document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
 
+		// Not a `<dialog>`, so nothing makes the page behind it inert: keep Tab inside the box. Over the
+		// mobile menu sheet focus that left would be sent back to the Menu button, under the overlay. The
+		// listener is on the document because a click on a spot that can't take focus leaves focus on <body>.
+		const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
+		document.addEventListener('keydown', (e) => {
+			if (e.key !== 'Tab' || !isOpen()) return;
+			const box = modal!.querySelector<HTMLElement>('.tb-search-box');
+			const items = [...(box?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])].filter((el) => el.offsetParent !== null);
+			if (!box || !items.length) return;
+			const active = document.activeElement;
+			const first = items[0];
+			const last = items[items.length - 1];
+			if (!box.contains(active)) {
+				e.preventDefault();
+				(e.shiftKey ? last : first).focus();
+			} else if (e.shiftKey && active === first) {
+				e.preventDefault();
+				last.focus();
+			} else if (!e.shiftKey && active === last) {
+				e.preventDefault();
+				first.focus();
+			}
+		});
+
 		// Warm cse.js + modal on hover/focus so the click feels instant. The
 		// modal must be built here too (not just preloading the script) — see
 		// loadCse comment above for why. Listeners are detached by init()
