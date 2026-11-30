@@ -91,7 +91,7 @@ const tbmqSubTabs = enrichTabs([
 const jsonLd = pricingJsonLd({ name: title, description, planCount: tbmqSubTabs.length });
 ---
 
-<BaseLayout title={title} description={description} pageId="pricing" jsonLd={jsonLd}>
+<BaseLayout title={title} description={description} pageId="pricing" hero="light" jsonLd={jsonLd}>
 	<PricingBackground />
 	<main class="pricing-page">
 		<PricingHero />
@@ -904,8 +904,9 @@ const jsonLd = pricingJsonLd({ name: title, description, planCount: tbmqSubTabs.
 		color-scheme: dark;
 	}
 
-	// Make sections transparent so wave background shows through
-	#pricing section {
+	// Make sections transparent so wave background shows through. Only the page's own: the header's
+	// menu sheet is built from `<section>`s too, and needs its background while they slide.
+	#pricing main section {
 		background-color: transparent;
 	}
 

@@ -1,5 +1,5 @@
 ---
-title: Install TBMQ Lite
+title: Install with Docker
 description: "Run TBMQ Lite, the single-node edition of TBMQ, with one Docker command: ports, the data volume, supported hosts, the first sign-in, health checks and upgrades."
 sidebar:
   label: Install
@@ -11,45 +11,22 @@ sidebar:
 import { Aside, Code, Steps } from '@astrojs/starlight/components';
 import DocLink from '@components/DocLink.astro';
 import { Products } from '~/models/site.models';
-import { TBMQ_LITE_VER } from '~/data/versions';
+import { LITE_CAPACITY, LITE_RUN_CMD, liteComposeFile, liteRunCmd, liteUpgradeCmd } from '~/data/lite';
 
-export const runCmd = `docker run -d --name tbmq-lite --restart unless-stopped \\
-  -p 1883:1883 -p 8083:8083 -p 8084:8084 \\
-  -v tbmq-lite:/data thingsboard/tbmq-lite:${TBMQ_LITE_VER}`;
+{/* Every way of starting the broker below is built by `liteRunCmd`, `liteComposeFile` or `liteUpgradeCmd`,
+    so the ports, the volume and the image are the same in all of them. Change those in `src/data/lite.ts`. */}
 
-export const runCmdPassword = `docker run -d --name tbmq-lite --restart unless-stopped \\
-  -p 1883:1883 -p 8083:8083 -p 8084:8084 \\
-  -e TBMQ_ADMIN_PASSWORD='choose-a-strong-password' \\
-  -v tbmq-lite:/data thingsboard/tbmq-lite:${TBMQ_LITE_VER}`;
+export const runCmd = LITE_RUN_CMD;
+
+export const runCmdPassword = liteRunCmd({ env: ["TBMQ_ADMIN_PASSWORD='choose-a-strong-password'"] });
 
 export const runCmdBind = `sudo mkdir -p /srv/tbmq-lite
 sudo chown 799:799 /srv/tbmq-lite
-docker run -d --name tbmq-lite --restart unless-stopped \\
-  -p 1883:1883 -p 8083:8083 -p 8084:8084 \\
-  -v /srv/tbmq-lite:/data thingsboard/tbmq-lite:${TBMQ_LITE_VER}`;
+${liteRunCmd({ volume: '/srv/tbmq-lite' })}`;
 
-export const composeFile = `services:
-  tbmq-lite:
-    image: thingsboard/tbmq-lite:${TBMQ_LITE_VER}
-    restart: unless-stopped
-    ports:
-      - "1883:1883"
-      - "8083:8083"
-      - "8084:8084"
-    environment:
-      TBMQ_ADMIN_PASSWORD: "choose-a-strong-password"
-    volumes:
-      - tbmq-lite:/data
+export const composeFile = liteComposeFile({ TBMQ_ADMIN_PASSWORD: 'choose-a-strong-password' });
 
-volumes:
-  tbmq-lite:`;
-
-export const upgradeCmd = `docker pull thingsboard/tbmq-lite:<new version>
-docker stop tbmq-lite
-docker rm tbmq-lite
-docker run -d --name tbmq-lite --restart unless-stopped \\
-  -p 1883:1883 -p 8083:8083 -p 8084:8084 \\
-  -v tbmq-lite:/data thingsboard/tbmq-lite:<new version>`;
+export const upgradeCmd = liteUpgradeCmd('<new version>');
 
 <Aside type="caution" title="Beta">
   TBMQ Lite is in public beta. Configuration keys and defaults may still change before the first release.
@@ -61,7 +38,7 @@ TBMQ Lite is the single-node edition of TBMQ: one container and one data volume,
 beside it. It keeps TBMQ's MQTT 3.1, 3.1.1 and 5 handling, persistent sessions with durable offline queues, retained
 messages, all five authentication providers, the REST API and the web UI, and stores everything in an embedded
 database on the volume. It supports **DEVICE** clients only. To see how it differs from clustered TBMQ, read
-<DocLink product={Products.TBMQ} path="installation/lite/lite-vs-tbmq">Lite compared with TBMQ</DocLink>.
+<DocLink product={Products.TBMQ_LITE} path="lite-vs-tbmq">Lite compared with TBMQ</DocLink>.
 
 ## Supported hosts
 
@@ -70,8 +47,8 @@ database on the volume. It supports **DEVICE** clients only. To see how it diffe
 - **Windows and macOS** through Docker Desktop, for development. Use a named volume, as in the commands below.
   These hosts are not tested in the beta.
 
-The broker is sized for a container with 2 CPUs and 2 GB of memory; it also starts in less. See
-<DocLink product={Products.TBMQ} path="installation/lite/guarantees-and-limits">Guarantees and limits</DocLink> for the
+The broker is sized for a container with {LITE_CAPACITY.reference.containerInText} of memory; it also starts in less. See
+<DocLink product={Products.TBMQ_LITE} path="guarantees-and-limits">Guarantees and limits</DocLink> for the
 measured capacity.
 
 ## Install
@@ -87,7 +64,7 @@ Run one command:
 | `8084` | MQTT over WebSocket, used by the web UI's **WebSocket Client** page |
 
 The TLS listeners (MQTTS on `8883`, WSS on `8085`) are off until you enable them, see
-<DocLink product={Products.TBMQ} path="installation/lite/configuration">Configuration</DocLink>.
+<DocLink product={Products.TBMQ_LITE} path="installation/config">Configuration</DocLink>.
 
 ### The data volume
 
@@ -136,7 +113,7 @@ Administrators you add later on the **Users** page with the default password are
 sign-in.
 
 After signing in, continue with
-<DocLink product={Products.TBMQ} path="installation/lite/getting-started">Getting started</DocLink>.
+<DocLink product={Products.TBMQ_LITE} path="getting-started">Getting started</DocLink>.
 
 ## Logs, health and stopping
 
@@ -170,11 +147,18 @@ Upgrade by recreating the container with the new image and the same volume:
 
 1. **Back up the store.**
 
-   Download a backup first, see <DocLink product={Products.TBMQ} path="installation/lite/backup-and-restore">Backup and restore</DocLink>.
+   Download a backup first, see <DocLink product={Products.TBMQ_LITE} path="installation/backup-and-restore">Backup and restore</DocLink>.
 
 2. **Recreate the container.**
 
    <Code code={upgradeCmd} lang="bash" />
+
+   The `docker run` line is the install command with the new tag. Run it with the options the broker was started
+   with: the same `-e` settings and the same `-v` mounts. Without them the new container drops those settings, and a
+   broker that kept its data in a bind mount starts on an empty `tbmq-lite` volume instead.
+
+   With Compose, set the new tag in `docker-compose.yml` and run `docker compose up -d` instead: Compose pulls the
+   image and recreates the container on the same volume.
 
 3. **Check the log.**
 
