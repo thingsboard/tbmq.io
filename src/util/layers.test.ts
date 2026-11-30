@@ -12,5 +12,8 @@ test('layerOver() skips a popover marked data-dropdown, and the docs product lis
 	const layers = read('./layers.ts');
 	assert.match(layers, /const COVERING_POPOVER = ':popover-open:not\(\[data-dropdown\]\)';/);
 	assert.match(layers, /document\.querySelector\(COVERING_POPOVER\)/);
-	assert.match(read('../components/VersionSwitcher.astro'), /id="ps-variants"[^>]*\bpopover="manual"[^>]*\bdata-dropdown\b/);
+	assert.match(
+		read('../components/VersionSwitcher.astro'),
+		/id="ps-variants"[^>]*\bpopover="manual"[^>]*\bdata-dropdown\b/
+	);
 });

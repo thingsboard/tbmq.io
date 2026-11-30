@@ -199,7 +199,9 @@ const { toc } = Astro.locals.starlightRoute;
 				if (!pane.matches(':popover-open')) return;
 				// Starlight makes `.main-frame`, and this button with it, inert while the sidebar is open, so
 				// focus would drop to <body>. Move it into the sidebar, and back here once the sidebar closes.
-				(pane.querySelector<HTMLElement>('a[aria-current="page"]') ?? pane.querySelector<HTMLElement>('a[href]'))?.focus();
+				const here =
+					pane.querySelector<HTMLElement>('a[aria-current="page"]') ?? pane.querySelector<HTMLElement>('a[href]');
+				here?.focus();
 				// The `toggle` event of this opening is still to come, so wait for the closing one.
 				const onToggle = (event: Event) => {
 					if ((event as ToggleEvent).newState !== 'closed') return;
