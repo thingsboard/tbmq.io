@@ -1,7 +1,7 @@
 ---
 import { Products } from '@models/site.models';
 import GITHUB_STARS from '@data/github-stars.json';
-import { formatStars, formatStarsLong } from '@util/github-stars';
+import { formatStars, starsLabel } from '@util/github-stars';
 
 interface Props {
 	platform?: Products;
@@ -27,7 +27,7 @@ const stars = GITHUB_STARS[repo];
 	class="gh-button"
 	target="_blank"
 	rel="noopener noreferrer"
-	aria-label={`Star ${repo} on GitHub — ${formatStarsLong(stars)} stars`}
+	aria-label={starsLabel(repo, stars)}
 	data-repo={repo}
 >
 	{/* Octicon `mark-github` (GitHub Octicons, MIT). */}
@@ -40,7 +40,7 @@ const stars = GITHUB_STARS[repo];
 </a>
 
 <script>
-	import { formatStars, formatStarsLong } from '@util/github-stars';
+	import { formatStars, starsLabel } from '@util/github-stars';
 
 	// Defer via `__deferOnInteraction` (GTM's system); 5.5s fallback > GTM's 5s
 	// keeps GTM first. Full tier schedule: DeferredLoadTrigger.astro.
@@ -69,7 +69,7 @@ const stars = GITHUB_STARS[repo];
 
 			const show = (stars: number) => {
 				counterEl.textContent = formatStars(stars);
-				btn.setAttribute('aria-label', `Star ${repo} on GitHub — ${formatStarsLong(stars)} stars`);
+				btn.setAttribute('aria-label', starsLabel(repo, stars));
 			};
 
 			const cached = Number(sessionStorage.getItem(`gh_stars_${repo}`));

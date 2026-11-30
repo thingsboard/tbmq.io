@@ -8,3 +8,7 @@ export const formatStars = (stars: number): string => (stars < 1000 ? `${stars}`
 
 /** The same value for screen readers, which would read "22.5k" as letters. */
 export const formatStarsLong = (stars: number): string => (stars < 1000 ? `${stars}` : `${thousands(stars)} thousand`);
+
+/** The GitHub button's accessible name, the same before and after the live count arrives. */
+export const starsLabel = (repo: string, stars: number): string =>
+	`Star ${repo} on GitHub — ${formatStarsLong(stars)} stars`;
