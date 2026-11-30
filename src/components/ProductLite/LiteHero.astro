@@ -14,12 +14,13 @@ interface Stat {
 // out, as broker throughput is usually quoted (`data/lite`).
 const stats: Stat[] = [
 	{
-		value: LITE_CAPACITY.reference.rateInOutShort,
-		label: `QoS 1 messages/sec, in + out, on ${LITE_CAPACITY.reference.containerInText}`,
+		value: `${LITE_CAPACITY.reference.rateInOutShort}+`,
+		label: `QoS 1 msg/s on ${LITE_CAPACITY.reference.containerInText}`,
 		href: '#lite-capacity',
 	},
-	{ value: '1', label: 'Container, nothing else to run', href: '#lite-build' },
-	{ value: '0', label: 'Acknowledged messages lost on a process crash', href: '#lite-guarantees' },
+	{ value: '1', label: 'Container to run', href: '#lite-build' },
+	// Not plain "Message loss": a power cut can lose about a second (`LiteGuarantees`, below).
+	{ value: '0', label: 'Message loss on a process crash', href: '#lite-guarantees' },
 ];
 ---
 
@@ -245,6 +246,7 @@ const stats: Stat[] = [
 		@include text-s;
 		color: rgba(255, 255, 255, 0.72);
 		margin-top: 12px;
-		max-width: 26ch;
+		max-width: 22ch;
+		text-wrap: balance;
 	}
 </style>
