@@ -91,6 +91,9 @@ export const LITE_RUN_CMD = liteRunCmd();
  * run's workload is prose in two places, the paragraph above the Capacity table in
  * `docs/lite/guarantees-and-limits.mdx` and its summary in `ProductLite/LiteGuarantees.astro`: update
  * both when a re-measurement changes it.
+ *
+ * `rate` counts publishes in. Each publish of the workload reaches one subscriber, so the traffic through
+ * the broker, in and out (how broker throughput is usually quoted), is twice that: `rateInOut`.
  */
 export const LITE_CAPACITY = {
 	/** The container the broker is sized for. */
@@ -98,15 +101,21 @@ export const LITE_CAPACITY = {
 		container: '2 CPUs, 2 GB',
 		/** The same size, worded for a sentence. */
 		containerInText: '2 CPUs and 2 GB',
-		/** msg/s */
+		/** msg/s in */
 		rate: '7,500',
+		/** msg/s in + out */
+		rateInOut: '15,000',
+		/** `rateInOut`, rounded for the product page's hero. */
+		rateInOutShort: '15K',
 		/** Ack p99 over the run's 10-second windows: the median window and the worst one. */
 		ackP99MedianMs: 17,
 		ackP99WorstMs: 52,
 	},
 	bestEffort: {
 		container: '1 CPU, 2 GB',
-		/** msg/s */
+		/** msg/s in */
 		rate: '3,750',
+		/** msg/s in + out */
+		rateInOut: '7,500',
 	},
 } as const;

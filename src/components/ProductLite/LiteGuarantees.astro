@@ -28,10 +28,17 @@ const capacity = [
 	{
 		container: reference.container,
 		note: 'reference',
-		rate: `${reference.rate} msg/s`,
+		rate: `${reference.rate} msg/s in`,
+		inOut: `${reference.rateInOut} in + out`,
 		latency: `Ack p99 ${reference.ackP99MedianMs} ms median, ${reference.ackP99WorstMs} ms worst 10-second window`,
 	},
-	{ container: bestEffort.container, note: 'best effort', rate: `${bestEffort.rate} msg/s`, latency: '—' },
+	{
+		container: bestEffort.container,
+		note: 'best effort',
+		rate: `${bestEffort.rate} msg/s in`,
+		inOut: `${bestEffort.rateInOut} in + out`,
+		latency: '—',
+	},
 ];
 ---
 
@@ -78,7 +85,10 @@ const capacity = [
 									<th scope="row">
 										{row.container} <span class="note">({row.note})</span>
 									</th>
-									<td class="rate">{row.rate}</td>
+									<td>
+										<span class="rate">{row.rate}</span>
+										<span class="in-out">{row.inOut}</span>
+									</td>
 									<td>{row.latency}</td>
 								</tr>
 							))
@@ -237,6 +247,13 @@ const capacity = [
 	.rate {
 		font-weight: $font-weight-semibold;
 		color: var(--color-brand);
+		white-space: nowrap;
+	}
+
+	.in-out {
+		display: block;
+		@include text-s;
+		color: var(--color-text-secondary);
 		white-space: nowrap;
 	}
 

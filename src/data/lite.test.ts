@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LITE_RUN_CMD, liteComposeFile, liteRunCmd, liteUpgradeCmd } from './lite.ts';
+import { LITE_CAPACITY, LITE_RUN_CMD, liteComposeFile, liteRunCmd, liteUpgradeCmd } from './lite.ts';
 import { TBMQ_LITE_VER } from './versions.ts';
 
 // The docs show the command in several variants. Each is built by `liteRunCmd`, and these pin the
@@ -86,4 +86,13 @@ test('the Compose file names the container and the volume as the run command doe
 		].join('\n')
 	);
 	assert.ok(!liteComposeFile().includes('environment:'), 'no environment block without settings');
+});
+
+// Each publish of the capacity workload reaches one subscriber: in + out is twice the rate in.
+test('the in + out figures are twice the rates in', () => {
+	const n = (v: string) => Number(v.replace(/,/g, ''));
+	const { reference, bestEffort } = LITE_CAPACITY;
+	assert.equal(n(reference.rateInOut), 2 * n(reference.rate));
+	assert.equal(n(bestEffort.rateInOut), 2 * n(bestEffort.rate));
+	assert.equal(reference.rateInOutShort, `${n(reference.rateInOut) / 1000}K`);
 });

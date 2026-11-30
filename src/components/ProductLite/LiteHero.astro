@@ -10,14 +10,16 @@ interface Stat {
 	href: string;
 }
 
+// In the order of `Product/ProductHero`'s: throughput, footprint, loss. Throughput counts messages in and
+// out, as broker throughput is usually quoted (`data/lite`).
 const stats: Stat[] = [
-	{ value: '1', label: 'container to run', href: '#lite-build' },
-	{ value: '0', label: 'other services beside it', href: '#lite-build' },
 	{
-		value: LITE_CAPACITY.reference.rate,
-		label: `msg/s sustained on ${LITE_CAPACITY.reference.containerInText}`,
-		href: '/docs/lite/guarantees-and-limits/#capacity',
+		value: LITE_CAPACITY.reference.rateInOutShort,
+		label: `QoS 1 messages/sec, in + out, on ${LITE_CAPACITY.reference.containerInText}`,
+		href: '#lite-capacity',
 	},
+	{ value: '1', label: 'Container, nothing else to run', href: '#lite-build' },
+	{ value: '0', label: 'Acknowledged messages lost on a process crash', href: '#lite-guarantees' },
 ];
 ---
 
@@ -243,6 +245,6 @@ const stats: Stat[] = [
 		@include text-s;
 		color: rgba(255, 255, 255, 0.72);
 		margin-top: 12px;
-		max-width: 22ch;
+		max-width: 26ch;
 	}
 </style>
