@@ -14,7 +14,7 @@ const guarantees = [
 	{
 		icon: 'tabler:refresh-alert',
 		title: 'A crash loses nothing acknowledged',
-		text: 'An out-of-memory exit or a docker kill loses no acknowledged message. One in flight can reach persistent subscribers twice, as in clustered TBMQ.',
+		text: 'An out-of-memory exit or a docker kill loses no acknowledged message. When the broker starts again, persistent sessions pick up their queued messages.',
 	},
 	{
 		icon: 'tabler:plug-x',

@@ -2,12 +2,12 @@
 import SectionHeader from '@components/Landing/SectionHeader.astro';
 import { Icon } from 'astro-icon/components';
 
-// The look of `Product/ArchitecturePillars`. Stated on docs/lite/installation and docs/lite/lite-vs-tbmq.
+// The look of `Product/ArchitecturePillars`. Stated on docs/lite/installation and docs/lite/installation/config.
 const pillars = [
 	{
 		icon: 'tabler:box',
 		title: 'One process',
-		text: 'An embedded store inside the broker replaces Kafka, PostgreSQL and Valkey. There is nothing else to deploy, size or keep running.',
+		text: 'The embedded store replaces Kafka, PostgreSQL and Valkey. There is nothing else to deploy, size or keep running.',
 	},
 	{
 		icon: 'tabler:database',
@@ -20,9 +20,9 @@ const pillars = [
 		text: 'Start the new image on the same volume. The broker takes a checkpoint before it upgrades the store.',
 	},
 	{
-		icon: 'tabler:git-branch',
-		title: 'Same code as TBMQ',
-		text: 'MQTT handling, authentication, the REST API and the web UI come from the same code as clustered TBMQ.',
+		icon: 'tabler:adjustments-horizontal',
+		title: 'Sizes itself to the container',
+		text: "The start script reads the container's CPU and memory limits and sets the JVM to match.",
 	},
 ];
 ---
@@ -32,7 +32,7 @@ const pillars = [
 		<SectionHeader
 			class="reveal"
 			title="Single-node MQTT broker architecture"
-			subtitle="One process and one data volume: the broker keeps everything in an embedded store, with no Kafka, PostgreSQL or Valkey beside it."
+			subtitle="The broker keeps sessions, message queues, retained messages, credentials and settings in an embedded store."
 		/>
 		<div class="diagram-panel reveal">
 			<svg
