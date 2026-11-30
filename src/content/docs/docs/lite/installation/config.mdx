@@ -137,7 +137,7 @@ in that case, so the container stays healthy.
 | Variable | Default | Description |
 |---|---|---|
 | `TBMQ_VERSION_CHECK_ENABLED` | `true` | Checks GitHub (`api.github.com`) for the newest TBMQ release every 3 hours. A failed check is retried later and logged at `DEBUG` only, so an offline broker needs no change; set `false` to stop the requests. |
-| `JWT_TOKEN_SIGNING_KEY` | generated | Key that signs the UI and REST API tokens. TBMQ Lite generates one on the first start and keeps it in the store; set it only to use a key of your own. |
+| `JWT_TOKEN_SIGNING_KEY` | — | Key that signs the UI and REST API tokens. Leave it unset unless you need a key of your own. |
 
 ## Metrics token
 
