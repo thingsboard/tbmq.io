@@ -63,7 +63,7 @@ const capacity = [
 						<tr>
 							<th scope="col">Container</th>
 							<th scope="col">MQTT clients</th>
-							<th scope="col">Highest sustained rate</th>
+							<th scope="col">Highest sustained throughput</th>
 							<th scope="col">Ack latency, p99</th>
 						</tr>
 					</thead>
@@ -83,7 +83,9 @@ const capacity = [
 									</td>
 									<td>
 										<span class="value rate">{row.rateInOut} msg/s</span>
-										<span class="sub">{row.rate} in</span>
+										<span class="sub">
+											{row.rate} in + {row.rate} out
+										</span>
 									</td>
 									<td>
 										<span class="value">{row.ackP99MedianMs} ms median</span>
