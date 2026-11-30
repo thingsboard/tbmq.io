@@ -8,10 +8,12 @@ import LiteCompare from '@components/ProductLite/LiteCompare.astro';
 import LiteCta from '@components/ProductLite/LiteCta.astro';
 import ScrollReveal from '@components/ScrollReveal.astro';
 import { Products } from '@models/site.models';
+import { liteProductJsonLd } from '@util/structuredData';
 
-const title = 'TBMQ Lite — Single-Container MQTT Broker (Beta)';
+const title = 'TBMQ Lite — Lightweight MQTT Broker in One Container';
 const description =
-	'TBMQ Lite runs the TBMQ MQTT broker in one container: MQTT 5, persistent sessions and retained messages with no Kafka or PostgreSQL. Now in public beta.';
+	'A lightweight MQTT broker in one Docker container: MQTT 5, persistent sessions, retained messages and a web UI, with no Kafka or PostgreSQL. Public beta.';
+const jsonLd = liteProductJsonLd({ name: title, description });
 ---
 
 <BaseLayout
@@ -20,7 +22,7 @@ const description =
 	description={description}
 	pageId="product"
 	gitHubPlatform={Products.TBMQ}
-	breadcrumb="TBMQ Lite"
+	jsonLd={jsonLd}
 	ogImageAlt="TBMQ Lite, the single-container edition of the TBMQ MQTT broker"
 	openContentLinksInNewTab
 >

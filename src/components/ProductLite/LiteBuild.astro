@@ -1,25 +1,42 @@
 ---
 import SectionHeader from '@components/Landing/SectionHeader.astro';
+import { Icon } from 'astro-icon/components';
+
+// The look of `Product/ArchitecturePillars`. Stated on docs/lite/installation and docs/lite/lite-vs-tbmq.
+const pillars = [
+	{
+		icon: 'tabler:box',
+		title: 'One process',
+		text: 'An embedded store inside the broker replaces Kafka, PostgreSQL and Valkey. There is nothing else to deploy, size or keep running.',
+	},
+	{
+		icon: 'tabler:database',
+		title: 'One data volume',
+		text: 'The store and the pre-upgrade checkpoints live under /data. Remove the container and the data stays on the volume.',
+	},
+	{
+		icon: 'tabler:refresh',
+		title: 'Upgrade by recreating the container',
+		text: 'Start the new image on the same volume. The broker takes a checkpoint before it upgrades the store.',
+	},
+	{
+		icon: 'tabler:git-branch',
+		title: 'Same code as TBMQ',
+		text: 'MQTT handling, authentication, the REST API and the web UI come from the same code as clustered TBMQ.',
+	},
+];
 ---
 
 <section id="lite-build">
 	<div class="inner">
-		<SectionHeader class="reveal" title="One process, one volume" />
-		<div class="layout">
-			<div class="copy reveal">
-				<p>
-					Clustered TBMQ runs on Kafka, Valkey and PostgreSQL beside one or more broker nodes. TBMQ Lite replaces all
-					three with an embedded store inside the broker's own process.
-				</p>
-				<p>
-					Everything the broker keeps lives on one data volume mounted at <code>/data</code>: the store, and the
-					checkpoints taken before an upgrade. Remove the container and the data stays on the volume; upgrade by
-					recreating the container with the new image and the same volume.
-				</p>
-			</div>
-
+		<SectionHeader
+			class="reveal"
+			title="Single-node MQTT broker architecture"
+			subtitle="One process and one data volume: the broker keeps everything in an embedded store, with no Kafka, PostgreSQL or Valkey beside it."
+		/>
+		<div class="diagram-panel reveal">
 			<svg
-				class="diagram reveal"
+				class="diagram"
 				viewBox="0 0 640 300"
 				role="img"
 				aria-label="Publishers send messages to the MQTT broker in the TBMQ Lite container, and the broker delivers them to subscribers. The broker writes to an embedded store in the same process, which keeps its data on one volume mounted at /data."
@@ -41,10 +58,12 @@ import SectionHeader from '@components/Landing/SectionHeader.astro';
 				</g>
 				<text class="caption" x="74" y="22" text-anchor="middle">MQTT clients</text>
 
-				{/* Both client wires end at the broker: it delivers to online subscribers itself, and only
+				{
+					/* Both client wires end at the broker: it delivers to online subscribers itself, and only
 				    what a persistent session needs goes to the store (docs/lite/installation/config,
 				    "Message pipeline"). A wire from the store to Subscribers would say every message is
-				    stored before it is delivered. */}
+				    stored before it is delivered. */
+				}
 				<path class="wire" d="M140 88H244" marker-end="url(#lite-arrow)"></path>
 				<path class="wire" d="M248 114H192V200H144" marker-end="url(#lite-arrow)"></path>
 
@@ -73,6 +92,23 @@ import SectionHeader from '@components/Landing/SectionHeader.astro';
 				</g>
 			</svg>
 		</div>
+		<div class="pillars">
+			{
+				pillars.map((p, i) => (
+					<div class="pillar reveal" style={`--reveal-delay: ${i * 90}ms`}>
+						<div class="pillar-head">
+							<Icon name={p.icon} class="lite-pillar-icon" />
+							<h3 class="pillar-title">{p.title}</h3>
+						</div>
+						<p class="pillar-text">{p.text}</p>
+					</div>
+				))
+			}
+		</div>
+		<a class="more reveal" href="/docs/lite/installation/">
+			Install with Docker
+			<Icon name="tabler:arrow-right" class="lite-build-link-icon" />
+		</a>
 	</div>
 </section>
 
@@ -81,49 +117,105 @@ import SectionHeader from '@components/Landing/SectionHeader.astro';
 
 	#lite-build {
 		padding: $spacing-20 $spacing-6;
-		background-color: var(--color-bg-brand-tint);
+		background-color: var(--color-bg-surface);
 		scroll-margin-top: var(--header-height);
 	}
 
 	.inner {
 		@include container;
 		max-width: 1200px;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
 	}
 
-	.layout {
+	// The panel of `Product/TrafficPatterns`' diagrams, at section width.
+	.diagram-panel {
+		display: flex;
+		justify-content: center;
+		width: 100%;
+		max-width: 880px;
+		margin-bottom: 64px;
+		padding: 32px 24px;
+		background: linear-gradient(180deg, #f4faf6, #eef7f1);
+		border: 1px solid $color-border-light;
+		border-radius: 16px;
+
+		@include media-down(md) {
+			padding: 16px 8px;
+		}
+	}
+
+	.pillars {
 		display: grid;
 		grid-template-columns: 1fr;
-		gap: $spacing-10;
-		align-items: center;
+		gap: 40px 48px;
+		width: 100%;
 
-		@include media-up(lg) {
-			grid-template-columns: 5fr 7fr;
-			gap: $spacing-16;
+		@include media-up(md) {
+			grid-template-columns: repeat(2, 1fr);
 		}
 	}
 
-	.copy {
-		p {
-			@include text-m;
-			color: var(--color-text-secondary);
-			margin: 0 0 $spacing-5;
+	.pillar {
+		border-left: 3px solid $color-pe-dark;
+		padding-left: 24px;
+	}
 
-			&:last-child {
-				margin-bottom: 0;
-			}
-		}
+	.pillar-head {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		margin-bottom: 10px;
+	}
 
-		code {
-			font-family: $font-family-mono;
-			color: var(--color-text);
+	:global(.lite-pillar-icon) {
+		width: 26px;
+		height: 26px;
+		flex-shrink: 0;
+		color: $color-pe;
+	}
+
+	.pillar-title {
+		font-size: 22px;
+		font-weight: $font-weight-semibold;
+		line-height: 1.3;
+		color: $color-text-primary;
+		margin: 0;
+	}
+
+	.pillar-text {
+		font-size: 16px;
+		line-height: 1.7;
+		color: $color-text-secondary;
+		margin: 0;
+	}
+
+	.more {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		margin-top: 56px;
+		font-size: 18px;
+		font-weight: $font-weight-medium;
+		color: $color-pe-link;
+		text-decoration: none;
+
+		&:hover {
+			text-decoration: underline;
 		}
+	}
+
+	:global(.lite-build-link-icon) {
+		width: 18px;
+		height: 18px;
+		flex-shrink: 0;
 	}
 
 	.diagram {
 		width: 100%;
 		height: auto;
-		max-width: 640px;
-		justify-self: center;
+		max-width: 680px;
 
 		text {
 			@include text-s;

@@ -2,53 +2,21 @@
 import SectionHeader from '@components/Landing/SectionHeader.astro';
 import { Icon } from 'astro-icon/components';
 
-// Every line is stated on a TBMQ Lite docs page (install, configuration, comparison).
-const features = [
-	{
-		icon: 'tabler:versions',
-		title: 'MQTT 3.1, 3.1.1 and 5',
-		text: 'The same MQTT handling as clustered TBMQ: the two are built from the same code.',
-	},
-	{
-		icon: 'tabler:database',
-		title: 'Persistent sessions',
-		text: 'A persistent client gets the QoS 1 and QoS 2 messages published while it was offline, from a durable queue of 10,000 messages by default.',
-	},
-	{
-		icon: 'tabler:pin',
-		title: 'Retained messages',
-		text: 'Stored in the embedded database on the data volume, like everything else the broker keeps.',
-	},
-	{
-		icon: 'tabler:arrows-split-2',
-		title: 'Shared subscriptions',
-		text: 'DEVICE clients share a subscription with $share/<group>/<topic>, as usual.',
-	},
-	{
-		icon: 'tabler:shield-lock',
-		title: 'Five authentication providers',
-		text: 'Basic, X.509, JWT, SCRAM and HTTP, the same providers as TBMQ.',
-	},
-	{
-		icon: 'tabler:layout-dashboard',
-		title: 'REST API and web UI',
-		text: 'The TBMQ web UI and REST API on port 8083. Create credentials, then publish and subscribe from the UI.',
-	},
-	{
-		icon: 'tabler:chart-line',
-		title: 'Prometheus metrics',
-		text: 'The series of the TBMQ metrics reference, without those of Kafka, SQL queues, APPLICATION clients and integrations, plus pipeline and store series of its own.',
-	},
-	{
-		icon: 'tabler:archive',
-		title: 'Built-in backup',
-		text: 'Back up from the UI, the REST API or the command line. Before an upgrade changes the store, the broker takes a checkpoint.',
-	},
-	{
-		icon: 'tabler:lock-check',
-		title: 'Secure defaults',
-		text: 'The administrator password is changed at the first sign-in, and the metrics endpoint answers only with a token.',
-	},
+// The look of `Product/Compliance`. Every line is stated on a TBMQ Lite docs page (install, configuration,
+// backup and restore, comparison).
+const versions = ['MQTT 3.1', 'MQTT 3.1.1', 'MQTT 5.0'];
+
+const capabilities = [
+	'Persistent sessions with durable offline queues',
+	'Retained messages and shared subscriptions',
+	'Basic, X.509, JWT, SCRAM and HTTP authentication',
+	'Web UI and REST API on one port',
+	'MQTT over WebSocket, plus MQTTS and WSS listeners',
+	'Prometheus metrics behind a token',
+	'Backups from the UI, the REST API or the command line',
+	'A checkpoint before each upgrade that changes the store',
+	'Administrator password changed at the first sign-in',
+	'linux/amd64 and linux/arm64 in one image',
 ];
 ---
 
@@ -56,20 +24,27 @@ const features = [
 	<div class="inner">
 		<SectionHeader
 			class="reveal"
-			title="What you get"
-			subtitle="TBMQ Lite shares TBMQ's MQTT handling, authentication providers, REST API and web UI."
+			title="Lightweight MQTT broker features"
+			subtitle="Built from the same code as clustered TBMQ: the same MQTT handling, authentication providers, REST API and web UI."
 		/>
-		<ul class="features">
+		<div class="versions reveal">
+			{versions.map((v) => <span class="version-badge">{v}</span>)}
+		</div>
+		<ul class="capabilities reveal">
 			{
-				features.map((f, i) => (
-					<li class="feature reveal" style={`--reveal-delay: ${(i % 3) * 90}ms`}>
-						<Icon name={f.icon} class="lite-feature-icon" />
-						<h3 class="feature-title">{f.title}</h3>
-						<p class="feature-text">{f.text}</p>
+				capabilities.map((c) => (
+					<li>
+						<Icon name="tabler:check" class="lite-check-icon" />
+						<span>{c}</span>
 					</li>
 				))
 			}
 		</ul>
+		<p class="note reveal">
+			TBMQ Lite runs DEVICE clients only and has no integrations. <a href="#lite-compare"
+				>See how it compares with TBMQ</a
+			>.
+		</p>
 	</div>
 </section>
 
@@ -84,49 +59,77 @@ const features = [
 
 	.inner {
 		@include container;
-		max-width: 1200px;
+		max-width: 1000px;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
 	}
 
-	.features {
+	.versions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 12px;
+		justify-content: center;
+		margin-bottom: 48px;
+	}
+
+	.version-badge {
+		display: inline-flex;
+		align-items: center;
+		padding: 8px 18px;
+		border-radius: 999px;
+		border: 1px solid $color-pe;
+		color: $color-pe-link;
+		font-size: 15px;
+		font-weight: $font-weight-medium;
+	}
+
+	.capabilities {
 		list-style: none;
-		margin: 0;
 		padding: 0;
+		margin: 0;
 		display: grid;
 		grid-template-columns: 1fr;
-		gap: $spacing-6;
+		gap: 16px 40px;
+		width: 100%;
 
 		@include media-up(md) {
 			grid-template-columns: repeat(2, 1fr);
 		}
 
-		@include media-up(lg) {
-			grid-template-columns: repeat(3, 1fr);
+		li {
+			display: flex;
+			align-items: flex-start;
+			gap: 12px;
+			font-size: 16px;
+			line-height: 1.5;
+			color: $color-text-secondary;
 		}
 	}
 
-	.feature {
-		padding: $spacing-6;
-		border: 1px solid var(--color-border);
-		border-radius: $radius-xl;
-		background-color: var(--color-bg-surface);
+	:global(.lite-check-icon) {
+		width: 20px;
+		height: 20px;
+		color: $color-pe;
+		flex-shrink: 0;
+		margin-top: 2px;
 	}
 
-	:global(.lite-feature-icon) {
-		width: 28px;
-		height: 28px;
-		color: var(--color-brand);
-		margin-bottom: $spacing-4;
-	}
+	.note {
+		margin: 48px 0 0;
+		font-size: 15px;
+		line-height: 1.6;
+		color: $color-text-secondary;
+		text-align: center;
 
-	.feature-title {
-		@include card-title-sm;
-		color: var(--color-text);
-		margin: 0 0 $spacing-2;
-	}
+		a {
+			color: $color-pe-link;
+			font-weight: $font-weight-medium;
+			text-decoration: none;
 
-	.feature-text {
-		@include text-card-sm;
-		color: var(--color-text-secondary);
-		margin: 0;
+			&:hover {
+				text-decoration: underline;
+			}
+		}
 	}
 </style>
