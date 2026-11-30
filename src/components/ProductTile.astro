@@ -7,6 +7,9 @@
  *
  * Decorative: the product name always sits beside it, so the tile is hidden from
  * assistive technology.
+ *
+ * On a surface unlike the page's (the header's dark panel over a light page), a parent sets
+ * `--tile-brand` and `--tile-surface` for TBMQ Lite's tile instead of restyling it.
  */
 import mark from '~/assets/images/docs/product-selector/tbmq.svg?raw';
 
@@ -49,7 +52,8 @@ const { product, size = 32 } = Astro.props;
 	}
 
 	.product-tile--tbmq-lite {
-		background: color-mix(in srgb, var(--color-brand) 14%, var(--color-bg-surface));
-		color: var(--color-brand);
+		--_brand: var(--tile-brand, var(--color-brand));
+		background: color-mix(in srgb, var(--_brand) 14%, var(--tile-surface, var(--color-bg-surface)));
+		color: var(--_brand);
 	}
 </style>

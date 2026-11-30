@@ -763,12 +763,9 @@ const pathname = Astro.url.pathname;
 			--sm-stroke: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
 			--sm-surface: var(--tb-bar-dark);
 			--sm-shadow: 0 24px 48px rgba(0, 0, 0, 0.4);
-
-			// TBMQ Lite's tile is a wash of the brand over the page surface; here the surface is the dark panel.
-			.product-tile--tbmq-lite {
-				background: color-mix(in srgb, #{$color-brand-dark} 16%, var(--sm-surface));
-				color: $color-brand-dark;
-			}
+			// `ProductTile` draws TBMQ Lite's tile as it does in the dark theme.
+			--tile-brand: #{$color-brand-dark};
+			--tile-surface: var(--sm-surface);
 		}
 	}
 
