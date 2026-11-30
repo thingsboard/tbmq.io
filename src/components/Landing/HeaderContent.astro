@@ -36,7 +36,7 @@ const showSearch = headerConfig.search && !isDocsSearchPage;
 	{themeToggle && <ThemeToggle />}
 	{showSearch && <SearchButton />}
 	<GitHubButton platform={gitHubPlatform} />
-	<a id="Menu_SignIn" class="signin" data-analytics-id="Menu_SignIn" href={SIGN_IN.href} {...SIGN_IN.attrs}>
+	<a id="Menu_SignIn" class="signin gtm_button" data-analytics-id="Menu_SignIn" href={SIGN_IN.href} {...SIGN_IN.attrs}>
 		Sign in
 	</a>
 	{/* Opens `DemoDialog`; the href is the fallback when scripts are off. */}
