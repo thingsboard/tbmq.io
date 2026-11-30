@@ -1,5 +1,6 @@
 ---
 import HeaderContent from './HeaderContent.astro';
+import PromoBanner from '../PromoBanner.astro';
 import { Products } from '@models/site.models';
 import type { HeaderConfig } from '@util/header-config';
 
@@ -14,5 +15,6 @@ const { gitHubPlatform, headerConfig } = Astro.props;
 ---
 
 <header class="header">
+	<PromoBanner />
 	<HeaderContent gitHubPlatform={gitHubPlatform} headerConfig={headerConfig} />
 </header>

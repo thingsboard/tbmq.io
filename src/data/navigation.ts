@@ -83,9 +83,9 @@ const productsSubmenu: SubMenu = {
 				{
 					href: '/product/lite/',
 					heading: 'TBMQ Lite',
-					description: 'Single-container MQTT broker',
+					description: 'Self-contained MQTT broker',
 					badge: 'tbmq-lite',
-					tag: 'Beta',
+					tag: 'New',
 				},
 			],
 		},
@@ -144,9 +144,9 @@ const docsSubmenu: SubMenu = {
 				{
 					href: '/docs/lite/',
 					heading: 'TBMQ Lite',
-					description: 'Single-container MQTT broker',
+					description: 'Self-contained MQTT broker',
 					badge: 'tbmq-lite',
-					tag: 'Beta',
+					tag: 'New',
 				},
 			],
 		},

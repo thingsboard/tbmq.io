@@ -18,12 +18,13 @@ test('the menu row, in order', () => {
 	);
 });
 
-test('Products and Docs list both products, Lite marked Beta', () => {
+// `New` while the launch banner runs; `Beta` again after it, until the first release.
+test('Products and Docs list both products, Lite marked New', () => {
 	assert.deepEqual(hrefs('nav-products'), ['/product/', '/product/lite/']);
 	assert.deepEqual(hrefs('nav-docs'), ['/docs/pe/', '/docs/lite/']);
 	for (const id of ['nav-products', 'nav-docs']) {
 		const [tbmq, lite] = section(id).groups[0]!.items;
-		assert.deepEqual([tbmq!.badge, tbmq!.tag, lite!.badge, lite!.tag], ['tbmq', undefined, 'tbmq-lite', 'Beta']);
+		assert.deepEqual([tbmq!.badge, tbmq!.tag, lite!.badge, lite!.tag], ['tbmq', undefined, 'tbmq-lite', 'New']);
 	}
 });
 

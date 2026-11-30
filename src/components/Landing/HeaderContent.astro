@@ -438,6 +438,21 @@ const showSearch = headerConfig.search && !isDocsSearchPage;
 				@include ui-button-secondary-dark;
 			}
 		}
+
+		#promo-banner {
+			background-color: var(--tb-bar-dark);
+			border-bottom-color: rgba(255, 255, 255, 0.1);
+
+			.promo-msg {
+				color: rgba(255, 255, 255, 0.88);
+			}
+
+			.promo-msg strong,
+			.promo-star,
+			.promo-chevron {
+				color: #{$color-brand-dark};
+			}
+		}
 	}
 
 	header.header:not([data-sm-open])[data-header-scrolled][data-header-over-hero]:has(> [data-header-hero='dark']) {
