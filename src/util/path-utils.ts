@@ -2,7 +2,7 @@
 // Relative specifiers, not the `@` aliases: `structuredData.ts` imports this
 // module, and `structuredData.test.ts` loads that chain under `node --test`,
 // which resolves no tsconfig paths. See the note at the top of that file.
-import { Products } from '../models/site.models.ts';
+import { Products, productDocsPrefix } from '../models/site.models.ts';
 import { SECTION_LABELS, SITE_NAME } from '../consts.ts';
 
 export type SupportedLanguage = 'en' | 'uk';
@@ -13,29 +13,17 @@ const supportedLanguages: Record<SupportedLanguage, { label: string; prefix: str
 	uk: { label: 'Українська', prefix: 'uk/' },
 };
 
-/** Product version configuration.
- *  `label` is used in version-switcher UI; `titleName` is the SEO brand form used in <title> tags. */
-export const productVersions: Record<Products, { label: string; prefix: string; titleName: string }> = {
-	[Products.TBMQ]: {
-		label: 'TBMQ Broker',
-		prefix: '',
-		titleName: 'TBMQ',
-	},
-	[Products.TBMQ_PE]: {
-		label: 'TBMQ PE Broker',
-		prefix: 'pe/',
-		titleName: 'TBMQ PE',
-	},
-	[Products.TBMQ_LITE]: {
-		label: 'TBMQ Lite',
-		prefix: 'lite/',
-		titleName: 'TBMQ Lite',
-	},
+/** Product version configuration: `titleName` is the SEO brand form used in <title> tags. The docs
+ *  prefix is `productDocsPrefix` (`site.models.ts`), which `docsLink()` builds URLs from too. */
+export const productVersions: Record<Products, { titleName: string }> = {
+	[Products.TBMQ]: { titleName: 'TBMQ' },
+	[Products.TBMQ_PE]: { titleName: 'TBMQ PE' },
+	[Products.TBMQ_LITE]: { titleName: 'TBMQ Lite' },
 };
 
 /** The products whose docs live under a prefix of their own (`pe/`, `lite/`); Community has none. */
-const prefixedProducts = (Object.keys(productVersions) as Products[])
-	.map((product) => ({ product, prefix: productVersions[product].prefix }))
+const prefixedProducts = (Object.keys(productDocsPrefix) as Products[])
+	.map((product) => ({ product, prefix: productDocsPrefix[product] }))
 	.filter(({ prefix }) => prefix !== '');
 
 /**
@@ -134,7 +122,7 @@ export function linkMatchesVersion(href: string, version: Products): boolean {
 
 /** Get the URL prefix for a product version. */
 export function getVersionPrefix(version: Products): string {
-	return productVersions[version]?.prefix ?? '';
+	return productDocsPrefix[version] ?? '';
 }
 
 /** Get the SEO brand form of a product name, used in <title> tags. */
