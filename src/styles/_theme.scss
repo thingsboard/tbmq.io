@@ -67,7 +67,8 @@
 
 	// Layout
 	--header-height: #{$header-height};
-	// The header breakpoints from `_variables.scss`, for `SiteMenu/menu-query.ts`.
+	// The header breakpoints a script reads (`SiteMenu/menu-query.ts`). Not all of them: `$bar-roomy-from`
+	// is for styles only and has no property here.
 	--menu-row-from: #{$menu-row-from};
 	--menu-split-from: #{$menu-split-from};
 	--menu-split-min-height: #{$menu-split-min-height};

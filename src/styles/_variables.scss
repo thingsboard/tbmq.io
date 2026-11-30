@@ -145,8 +145,10 @@ $container-max-width-sm: 1200px;
 $bar-inset: clamp(24px, calc(0.5rem + 2vw), 56px);
 
 // Header breakpoints. Use them only through `width-from` / `width-below`, so no fractional width
-// (zoom, a scaled display) falls between two queries and leaves no menu. Scripts read the matching
-// custom properties in `_theme.scss`.
+// (zoom, a scaled display) falls between two queries and leaves no menu. `$menu-row-from`,
+// `$menu-split-from`, `$menu-split-min-height` and `$bar-compact-below` are mirrored as custom
+// properties in `_theme.scss` for scripts. `$bar-roomy-from` is for styles only and has no mirror: a
+// script that needs it must add one first, or `rootCssVar()` returns ''.
 // The desktop menu row shows from this width; below it, Menu opens the mobile menu sheet. Eight
 // items, the docs page's search field and the three buttons need this much.
 $menu-row-from: 1280px;

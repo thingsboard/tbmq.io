@@ -1,5 +1,6 @@
-// The site header's menu: the row of items and the section each one opens. The shape is the
-// upstream ThingsBoard site's, so `SiteMenu` stays the same code on both sites.
+// The site header's menu: the row of items and the section each one opens. The data shape follows the
+// upstream ThingsBoard site's. `SiteMenu` itself has local changes (CLAUDE.md, "Site Header"), so bring
+// upstream fixes over as diffs, never by copying a file whole.
 //
 // Relative specifiers ending in `.ts`, not the `@`/`~` aliases: `menu-model.test.ts`
 // loads this chain under `node --test`, which resolves no tsconfig paths.
