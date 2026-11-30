@@ -70,7 +70,7 @@ const showSearch = headerConfig.search && !isDocsSearchPage;
 
 <script>
 	import { menuRowQuery } from '@components/SiteMenu/menu-query';
-	import { layerOver } from '@util/layers';
+	import { layerOver, supportsPopover } from '@util/layers';
 
 	// Swipe to open/close mobile menus:
 	//   Starlight sidebar — swipe RIGHT from left edge to open, swipe LEFT to close
@@ -90,8 +90,9 @@ const showSearch = headerConfig.search && !isDocsSearchPage;
 			return !!document.getElementById('starlight__sidebar')?.popover;
 		}
 
+		// `matches()` throws on `:popover-open` where the Popover API is missing (Safari before 17).
 		function isSidebarOpen() {
-			return !!document.getElementById('starlight__sidebar')?.matches(':popover-open');
+			return supportsPopover() && !!document.getElementById('starlight__sidebar')?.matches(':popover-open');
 		}
 
 		function isMenuOpen() {

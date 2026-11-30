@@ -3,7 +3,7 @@ import { lockedByOther } from '@util/scroll-lock';
 // Checks used before the header opens a layer (menu sheet, search dialog, edge swipe).
 
 // Browsers without the Popover API can't parse the `:popover-open` selector.
-const supportsPopover = () => typeof HTMLElement.prototype.hidePopover === 'function';
+export const supportsPopover = () => typeof HTMLElement.prototype.hidePopover === 'function';
 
 // The IoT Hub filter drawer hangs below the header, so layers may open over it.
 const UNDER_HEADER = ['iot-hub-filter'];
