@@ -12,6 +12,7 @@ import { Aside, Code, Steps } from '@astrojs/starlight/components';
 import DocLink from '@components/DocLink.astro';
 import { Products } from '~/models/site.models';
 import { TBMQ_LITE_VER } from '~/data/versions';
+import { liteRunCmd } from '~/data/lite';
 
 export const restBackup = `TOKEN=$(curl -s -X POST http://localhost:8083/api/auth/login \\
   -H 'Content-Type: application/json' \\
@@ -50,8 +51,10 @@ docker run --rm -v tbmq-lite:/data -e CHECKPOINT=<checkpoint name> \\
   --entrypoint bash thingsboard/tbmq-lite:${TBMQ_LITE_VER} -c 'set -e
     rm -rf /data/db.restore
     cp -a "/data/backups/$CHECKPOINT" /data/db.restore
-    rm -rf /data/db && mv /data/db.restore /data/db'
-docker start tbmq-lite`;
+    rm -rf /data/db && mv /data/db.restore /data/db'`;
+
+export const startOldCmd = `docker rm tbmq-lite
+${liteRunCmd({ tag: '<old version>' })}`;
 
 TBMQ Lite keeps all its data in the store under `/data/db`: sessions and their queues, retained messages, credentials,
 providers, users, settings and statistics. A backup is a consistent copy of that store in one `.tar.gz` archive. The
@@ -90,7 +93,8 @@ exits with code 2 and changes nothing. It writes the same archive as the REST AP
 <Code code={cliBackup} lang="bash" />
 
 The command runs in a helper container, writes the archive inside it, and `docker cp` copies it to the current
-directory. Exit code 0 means the archive is written; the command never overwrites an existing file.
+directory. Exit code 0 means the archive is written. `docker cp` replaces a `tbmq-lite-backup.tar.gz` already in the
+current directory, and so does `curl -o` in the REST example: move an earlier backup away or rename it first.
 
 ## Restore a backup
 
@@ -132,7 +136,14 @@ To go back to one, replace the store with a copy of it. The checkpoint itself st
 
 <Code code={restoreCheckpointCmd} lang="bash" />
 
-Start the image the checkpoint was taken with to stay on the old version, or the new image to upgrade again.
+Then start the broker on the version you want:
+
+- **Upgrade again:** `docker start tbmq-lite`. After an upgrade the container runs the new image, which upgrades the
+  restored store again on start.
+- **Stay on the old version:** recreate the container with the image you upgraded from, with the options the broker
+  was started with:
+
+  <Code code={startOldCmd} lang="bash" />
 
 If the store is damaged, the broker refuses to start, and its log lists the checkpoints under `/data/backups` and
 these restore steps.

@@ -24,14 +24,14 @@ export const runCmdBind = `sudo mkdir -p /srv/tbmq-lite
 sudo chown 799:799 /srv/tbmq-lite
 ${liteRunCmd({ volume: '/srv/tbmq-lite' })}`;
 
-export const composeFile = liteComposeFile({ TBMQ_ADMIN_PASSWORD: 'choose-a-strong-password' });
+export const composeFile = liteComposeFile();
 
 export const upgradeCmd = liteUpgradeCmd('<new version>');
 
 <Aside type="caution" title="Beta">
   TBMQ Lite is in public beta. Configuration keys and defaults may still change before the first release.
   Report problems as <a href="https://github.com/thingsboard/tbmq/issues?q=is%3Aissue%20label%3ALite" target="_blank" rel="noopener noreferrer">GitHub issues</a>
-  and add the `Lite` label.
+  with `TBMQ Lite` in the title.
 </Aside>
 
 TBMQ Lite is the single-node edition of TBMQ: one container and one data volume, with no Kafka, PostgreSQL or Valkey
@@ -100,9 +100,17 @@ policy and may not be `sysadmin`. After you set it, you are signed in.
   account. If the port is reachable by others, set the password at install time instead.
 </Aside>
 
-To start with a password of your own, set `TBMQ_ADMIN_PASSWORD` on the first start:
+To start with a password of your own, set `TBMQ_ADMIN_PASSWORD` on the first start, with your password in place of
+`choose-a-strong-password`, and sign in with it instead of `sysadmin`:
 
 <Code code={runCmdPassword} lang="bash" />
+
+With Compose, add the variable to the service in `docker-compose.yml` before the first `docker compose up -d`:
+
+```yaml
+    environment:
+      TBMQ_ADMIN_PASSWORD: "choose-a-strong-password"
+```
 
 - It applies only when the broker creates the system administrator, that is, on the first start with an empty volume.
   Changing or removing the variable later does nothing; change the password in the UI from the account's profile instead.

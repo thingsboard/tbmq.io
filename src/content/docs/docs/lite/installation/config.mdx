@@ -39,7 +39,7 @@ statistics on the data volume.
 |---|---|---|
 | `STORE_PATH` | `/data/db` | Directory of the store. |
 | `STORE_WAL_SYNC` | `periodic` | How the write-ahead log reaches the disk: `periodic` syncs it every `STORE_WAL_SYNC_INTERVAL_MS`, `always` on every write. See <DocLink product={Products.TBMQ_LITE} path="guarantees-and-limits">Guarantees and limits</DocLink>. |
-| `STORE_WAL_SYNC_INTERVAL_MS` | `1000` | Interval between WAL syncs (ms), with `periodic`. A power cut can lose up to this interval. |
+| `STORE_WAL_SYNC_INTERVAL_MS` | `1000` | Pause between WAL syncs (ms), with `periodic`, counted from the end of the previous sync. A power cut can lose up to this interval plus the time a sync takes. |
 | `STORE_MEMORY_BLOCK_CACHE_BYTES` | `0` | Block cache size (bytes). `0` derives it from the container memory: 10%, at least 16 MB and at most 512 MB. |
 | `STORE_MEMORY_WRITE_BUFFER_BYTES` | `0` | Memory budget of the memtables (bytes). `0` means 25% of the block cache. |
 | `STORE_BACKUPS_PATH` | `/data/backups` | Directory of the checkpoints taken before a store upgrade. Keep it on the same volume as the store. |
@@ -149,7 +149,7 @@ In TBMQ Lite every actuator endpoint except `/actuator/health` and the links pag
 - Send it as `Authorization: Bearer <token>`. The scheme is case-sensitive: `bearer` is refused.
 
 ```bash
-curl -H "Authorization: Bearer $TBMQ_METRICS_TOKEN" http://localhost:8083/actuator/prometheus
+curl -H "Authorization: Bearer a-long-random-token" http://localhost:8083/actuator/prometheus
 ```
 
 Prometheus sends the token with `authorization:` (the type defaults to `Bearer`):
@@ -187,6 +187,7 @@ Series of TBMQ Lite only:
 | `expiredDeviceMsgs_total` | counter | Stored DEVICE messages removed by message expiry or the queue TTL. |
 | `undecodableDeviceMsgs_total` | counter | Stored DEVICE messages that could not be read back and were removed from their queue. |
 | `applicationClientsMappedToDevice_total` | counter | Clients that a JWT claim or an HTTP provider response made APPLICATION, connected as DEVICE. |
+| `integrationClientsMappedToDevice_total` | counter | Clients authenticated as INTEGRATION, connected as DEVICE. |
 | `publishPauses_total` | counter | Publishing connections paused because the pipeline reached `STANDALONE_PIPELINE_PAUSE_PERCENT`, one count per pause. |
 | `pausedConnections` | gauge | Publishing connections not read at the moment. |
 | `standalonePipelineQueuedMessages`, `standalonePipelineQueuedBytes` | gauge | Publishes, and their payload bytes, in the pipeline. |

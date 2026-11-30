@@ -31,8 +31,9 @@ MQTT 3.x publisher is disconnected.
 ## What a failure can lose
 
 - **Process crash** (an out-of-memory exit, `docker kill`): no acknowledged message is lost.
-- **Power cut or host crash:** the WAL reaches the disk at most `STORE_WAL_SYNC_INTERVAL_MS` apart (1 second by
-  default), so up to that interval of acknowledged messages can be lost. With `STORE_WAL_SYNC=always` the WAL is synced
+- **Power cut or host crash:** the WAL reaches the disk about every `STORE_WAL_SYNC_INTERVAL_MS` (1 second by
+  default), counted from the end of the previous sync. Up to that interval, plus the time a sync takes, of acknowledged
+  messages can be lost; a failed sync is retried one interval later, so the window grows while syncs fail. With `STORE_WAL_SYNC=always` the WAL is synced
   on every write, which closes the window and costs write throughput.
 - **Duplicates:** QoS 2 is exactly-once while the broker runs. A QoS 1 or QoS 2 message in flight when the process
   dies can reach persistent subscribers twice: its copies may already be stored while the publisher, which never got
@@ -43,15 +44,18 @@ MQTT 3.x publisher is disconnected.
 ## DEVICE clients only
 
 TBMQ Lite has one client type, DEVICE. APPLICATION clients, and the shared subscriptions of APPLICATION clients,
-exist only in clustered TBMQ. DEVICE clients use shared subscriptions (`$share/<group>/<topic>`) as usual.
+exist only in clustered TBMQ, and so do the INTEGRATION clients of integrations. DEVICE clients use shared
+subscriptions (`$share/<group>/<topic>`) as usual.
 
-- **Configuration refuses APPLICATION** with `APPLICATION clients are not supported in TBMQ Lite`: creating or updating
-  client credentials, each row of a CSV import (the other rows are imported), and the default client type and client
-  type claims of the JWT and HTTP authentication providers.
-- **Connections map APPLICATION to DEVICE:** a client that a JWT claim or an HTTP provider's response makes APPLICATION
-  connects as a DEVICE client. The broker logs a warning and counts it in `applicationClientsMappedToDevice_total`.
-- A credential or provider stored with the APPLICATION type keeps working as DEVICE. The UI saves it as DEVICE on its
-  next edit; the REST API refuses an update that keeps APPLICATION, so switch the type to DEVICE in the same request.
+- **Configuration refuses every other type** with `<TYPE> clients are not supported in TBMQ Lite`, for example
+  `APPLICATION clients are not supported in TBMQ Lite`: creating or updating client credentials, each row of a CSV
+  import (the other rows are imported), and the default client type and client type claims of the JWT and HTTP
+  authentication providers.
+- **Connections map APPLICATION and INTEGRATION to DEVICE:** a client authenticated as APPLICATION or INTEGRATION, for
+  example by a JWT claim or an HTTP provider's response, connects as a DEVICE client. The broker logs a warning and
+  counts it in `applicationClientsMappedToDevice_total` or `integrationClientsMappedToDevice_total`.
+- A credential or provider stored with another type keeps working as DEVICE. The UI saves it as DEVICE on its next
+  edit; the REST API refuses an update that keeps the type, so switch it to DEVICE in the same request.
 
 ## Persistent DEVICE queues
 
@@ -108,5 +112,5 @@ that each receive the topics of 9 publishers, QoS 1 both ways, 402-byte messages
 
 <Aside type="note">
   Found a limit that is not listed here? Open a <a href="https://github.com/thingsboard/tbmq/issues" target="_blank" rel="noopener noreferrer">GitHub issue</a>
-  with the `Lite` label.
+  with `TBMQ Lite` in the title.
 </Aside>
