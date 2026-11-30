@@ -150,10 +150,10 @@ const v = verticalVariant();
 	$ink: #fff;
 	$pulse: #4ee08a;
 
-	// Container names match `CONTAINERS` in hero-cluster.ts. No `display` on the variant wrappers or
-	// the text classes here: the generated stylesheet owns those, and a scoped rule would outrank it.
+	// No `container` on the root or the variant wrappers and no `display` on the wrappers or the text
+	// classes here: the generated stylesheet owns those, so the container names live only in
+	// `CONTAINERS` (hero-cluster.ts), and a scoped `display` rule would outrank the generated one.
 	.hero-cluster {
-		container: hero-cluster / inline-size;
 		width: 100%;
 		display: grid;
 		justify-items: center;
@@ -176,14 +176,6 @@ const v = verticalVariant();
 			font-family: inherit;
 			overflow: visible;
 		}
-	}
-
-	.hero-cluster__h {
-		container: hero-cluster-h / inline-size;
-	}
-
-	.hero-cluster__v {
-		container: hero-cluster-v / inline-size;
 	}
 
 	.frame {

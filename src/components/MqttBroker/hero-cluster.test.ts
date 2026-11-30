@@ -1,9 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
 	BROKER_SUBLABEL,
+	CONTAINERS,
 	GLYPHS,
 	MARK_PATH,
+	PHONE_BELOW,
 	PUBLISHERS,
 	SUBSCRIBERS,
 	horizontalVariant,
@@ -173,7 +176,14 @@ test('label floor thresholds derive from the data', () => {
 test('visibilityCss emits defaults, swaps and floors', () => {
 	const css = visibilityCss(horizontalVariant(), verticalVariant());
 	const swap = '{.hero-cluster__h{display:none}.hero-cluster__v{display:block}}';
-	assert.ok(css.startsWith('.hero-cluster__v{display:none}'));
+	assert.ok(
+		css.startsWith(
+			'.hero-cluster{container:hero-cluster/inline-size}' +
+				'.hero-cluster__h{container:hero-cluster-h/inline-size}' +
+				'.hero-cluster__v{container:hero-cluster-v/inline-size}' +
+				'.hero-cluster__v{display:none}'
+		)
+	);
 	assert.ok(css.includes(`@media (width < 600px)${swap}`));
 	assert.ok(css.includes(`@container hero-cluster (width < 400px)${swap}`));
 	assert.ok(css.includes(`@container hero-panel (height < 300px)${swap}`));
@@ -183,6 +193,20 @@ test('visibilityCss emits defaults, swaps and floors', () => {
 	assert.ok(css.includes('@container hero-cluster-h (width < 655px){.hero-cluster__h .tag{display:none}}'));
 	assert.ok(css.includes('@container hero-cluster-v (width < 300px){.hero-cluster__v .tag{display:none}}'));
 	assert.ok(!css.includes('.card-title{display:none}'));
+});
+
+test('Hero.astro keeps the phone breakpoint and the panel container the visual relies on', () => {
+	// Hero.astro is ported from upstream and its breakpoints arrive by cherry-pick; the generated swap and
+	// the panel-height query only work while they match `PHONE_BELOW` and `CONTAINERS.panel`.
+	const hero = readFileSync(new URL('../Landing/Hero.astro', import.meta.url), 'utf8');
+	const media = hero.match(/@media[^{]*/g) ?? [];
+	const widths = (bound: 'max' | 'min') =>
+		new Set(
+			media.flatMap((m) => [...m.matchAll(new RegExp(`${bound}-width: (\\d+)px`, 'g'))].map((x) => Number(x[1])))
+		);
+	assert.deepEqual(widths('max'), new Set([PHONE_BELOW - 1]));
+	assert.deepEqual(widths('min'), new Set([PHONE_BELOW]));
+	assert.ok(hero.includes(`container: ${CONTAINERS.panel} / size;`));
 });
 
 test('card titles re-centre when the status line hides', () => {

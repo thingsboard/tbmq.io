@@ -85,7 +85,10 @@ export interface Variant {
 
 /** No text in the visual renders smaller than this. */
 export const TEXT_FLOOR_PX = 10;
-/** `Hero.astro`'s phone breakpoint (`max-width: 599px`): phones get the vertical variant. */
+/**
+ * `Hero.astro`'s phone breakpoint (`max-width: 599px`): phones get the vertical variant. The copy
+ * there is ported from upstream; a test fails if a cherry-pick moves the breakpoint away from this.
+ */
 export const PHONE_BELOW = 600;
 
 /** Size-container names. `root` is also the class prefix of the two variant wrappers. */
@@ -301,6 +304,11 @@ const variantClass = (key: Variant['key']) => `${CONTAINERS.root}__${key}`;
 export function visibilityCss(h: Variant, v: Variant): string {
 	const swap = `{.${variantClass('h')}{display:none}.${variantClass('v')}{display:block}}`;
 	const rules = [
+		// The containers the queries below measure, declared here so their names exist only in `CONTAINERS`.
+		// `panel` is the exception: `Hero.astro` declares it, and a test pins that declaration.
+		`.${CONTAINERS.root}{container:${CONTAINERS.root}/inline-size}`,
+		`.${variantClass('h')}{container:${CONTAINERS.h}/inline-size}`,
+		`.${variantClass('v')}{container:${CONTAINERS.v}/inline-size}`,
 		`.${variantClass('v')}{display:none}`,
 		`@media (width < ${PHONE_BELOW}px)${swap}`,
 		`@container ${CONTAINERS.root} (width < ${minWidthFor(h.box, h.text.title)}px)${swap}`,

@@ -299,7 +299,8 @@ const { title, subtitle, buttons = [] } = Astro.props;
 			// Clears the bar so nothing draws behind it.
 			margin-top: $header-height;
 			// The panel's size comes from the grid row and the fold, never from the visual, so the
-			// visual can fit itself to the panel's height (`100cqh`).
+			// visual can fit itself to the panel's height (`100cqh`). Not in upstream: the name is
+			// `CONTAINERS.panel` in hero-cluster.ts, whose generated styles query it (a test pins it).
 			container: hero-panel / size;
 			--hero-fit-h: 100cqh;
 			min-height: var(--hero-fold-h);
