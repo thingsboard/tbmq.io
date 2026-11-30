@@ -1,0 +1,342 @@
+---
+import { Icon } from 'astro-icon/components';
+
+// The look of `Product/MessageFlowDiagram` (the architecture diagram on /product/): the same cards, icons,
+// connectors and palette, top to bottom, so it reads the same on a phone. Stated on docs/lite/installation and
+// docs/lite/installation/config ("Message pipeline", "Write-ahead log").
+interface Props {
+	class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<div
+	class:list={['arch', className]}
+	role="img"
+	aria-label="MQTT clients publish to and receive from the MQTT broker in the TBMQ Lite container. The broker writes to the write-ahead log of an embedded store in the same process, which is synced to one data volume mounted at /data."
+>
+	<div class="node node--endpoint">
+		<Icon name="tabler:access-point" class="arch-icon arch-icon--lg" />
+		<div class="endpoint-body">
+			<span class="title title--endpoint">MQTT clients</span>
+			<span class="sub">publishers and subscribers</span>
+		</div>
+		<span class="role">MQTT 3.1 · 3.1.1 · 5.0</span>
+	</div>
+
+	{
+		/* Two lanes, not one: the broker hands a message to online subscribers itself, and only what a
+		   persistent session needs goes to the store. A single lane through the store would say every
+		   message is stored before it is delivered. */
+	}
+	<div class="lanes">
+		<div class="conn">
+			<span class="conn__line" aria-hidden="true"></span>
+			<span class="conn__label">PUBLISH in</span>
+			<span class="conn__line" aria-hidden="true"></span>
+			<span class="conn__arrow" aria-hidden="true"></span>
+		</div>
+		<div class="conn conn--up">
+			<span class="conn__arrow" aria-hidden="true"></span>
+			<span class="conn__line" aria-hidden="true"></span>
+			<span class="conn__label">PUBLISH out</span>
+			<span class="conn__line" aria-hidden="true"></span>
+		</div>
+	</div>
+
+	<div class="container">
+		<div class="container__label">
+			<Icon name="tabler:brand-docker" class="arch-icon arch-icon--sm" />
+			TBMQ Lite container
+		</div>
+		<div class="node">
+			<div class="head">
+				<Icon name="tabler:arrows-exchange" class="arch-icon" />
+				<span class="title">MQTT broker</span>
+				<span class="meta">TCP · WebSocket · TLS</span>
+			</div>
+		</div>
+		<div class="conn">
+			<span class="conn__line" aria-hidden="true"></span>
+			<span class="conn__label">write-ahead log</span>
+			<span class="conn__line" aria-hidden="true"></span>
+			<span class="conn__arrow" aria-hidden="true"></span>
+		</div>
+		<div class="node">
+			<div class="head">
+				<Icon name="tabler:database" class="arch-icon" />
+				<span class="title">Embedded store</span>
+				<span class="meta">in-process</span>
+			</div>
+			<div class="chips">
+				<code>sessions</code>
+				<code>queues</code>
+				<code>retained</code>
+				<code>credentials</code>
+				<code>settings</code>
+			</div>
+		</div>
+	</div>
+
+	<div class="conn">
+		<span class="conn__line" aria-hidden="true"></span>
+		<span class="conn__label">synced to disk every second by default</span>
+		<span class="conn__line" aria-hidden="true"></span>
+		<span class="conn__arrow" aria-hidden="true"></span>
+	</div>
+
+	<div class="node node--endpoint">
+		<Icon name="tabler:folders" class="arch-icon arch-icon--lg" />
+		<div class="endpoint-body">
+			<span class="title title--endpoint">Data volume</span>
+			<code class="path">/data</code>
+		</div>
+		<span class="role">Docker volume</span>
+	</div>
+</div>
+
+<style lang="scss">
+	@use '../../styles/variables' as *;
+
+	.arch {
+		// The palette of `Product/MessageFlowDiagram`.
+		--acc: #{$color-pe-dark};
+		--acc-strong: #{$color-pe-link};
+		--tint: #eaf7ef;
+		--tint-border: rgba(31, 139, 77, 0.28);
+		--card-bg: #{$color-bg-white};
+		--card-border: #{$color-border};
+		--card-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.05);
+		--text: #{$color-text-primary};
+		--text-2: #{$color-text-secondary};
+		--text-3: #{$color-text-muted};
+
+		width: 100%;
+		max-width: 620px;
+		margin: 0 auto 64px;
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
+		font-family: $font-family-base;
+	}
+
+	/* ---- connectors ---- */
+	.lanes {
+		display: flex;
+		justify-content: center;
+		gap: 72px;
+	}
+
+	.conn {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		padding: 6px 0;
+	}
+
+	.conn__line {
+		width: 2px;
+		height: 12px;
+		background: var(--acc);
+	}
+
+	.conn__label {
+		padding: 3px 0;
+		font-size: 12px;
+		font-weight: $font-weight-medium;
+		line-height: 1.35;
+		letter-spacing: 0.02em;
+		color: var(--text-2);
+	}
+
+	.conn__arrow {
+		width: 0;
+		height: 0;
+		border-left: 5px solid transparent;
+		border-right: 5px solid transparent;
+		border-top: 7px solid var(--acc);
+	}
+
+	.conn--up .conn__arrow {
+		border-top: 0;
+		border-bottom: 7px solid var(--acc);
+	}
+
+	/* ---- cards ---- */
+	.node {
+		box-sizing: border-box;
+		background: var(--card-bg);
+		border: 1px solid var(--card-border);
+		border-radius: 4px;
+		box-shadow: var(--card-shadow);
+		padding: 16px 18px;
+	}
+
+	.head {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+	}
+
+	:global(.arch .arch-icon) {
+		flex: none;
+		width: 22px;
+		height: 22px;
+		color: var(--acc);
+	}
+
+	:global(.arch .arch-icon--lg) {
+		width: 26px;
+		height: 26px;
+	}
+
+	:global(.arch .arch-icon--sm) {
+		width: 18px;
+		height: 18px;
+	}
+
+	.title {
+		font-size: 13px;
+		font-weight: $font-weight-medium;
+		line-height: 1.2;
+		letter-spacing: 0.07em;
+		text-transform: uppercase;
+		color: var(--text);
+	}
+
+	.meta {
+		margin-left: auto;
+		font-size: 12px;
+		line-height: 1.2;
+		letter-spacing: 0.02em;
+		color: var(--text-3);
+		white-space: nowrap;
+	}
+
+	.chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+		margin-top: 12px;
+
+		code {
+			font-family: $font-family-mono;
+			font-size: 12px;
+			line-height: 1.5;
+			background: var(--tint);
+			border: 1px solid var(--tint-border);
+			border-radius: 2px;
+			padding: 1px 7px;
+			color: var(--text);
+		}
+	}
+
+	/* ---- endpoints: the clients and the volume ---- */
+	.node--endpoint {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		background: var(--tint);
+		border-color: var(--tint-border);
+		box-shadow: none;
+		padding: 14px 18px;
+	}
+
+	.endpoint-body {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 2px;
+	}
+
+	.title--endpoint {
+		font-size: 14px;
+		letter-spacing: 0.05em;
+		color: var(--acc-strong);
+	}
+
+	.sub {
+		font-size: 12.5px;
+		line-height: 1.4;
+		color: var(--text-2);
+	}
+
+	.path {
+		font-family: $font-family-mono;
+		font-size: 12.5px;
+		line-height: 1.4;
+		color: var(--text-2);
+	}
+
+	.role {
+		margin-left: auto;
+		font-size: 11px;
+		font-weight: $font-weight-medium;
+		letter-spacing: 0.09em;
+		text-transform: uppercase;
+		color: var(--acc);
+		text-align: right;
+	}
+
+	/* ---- the container around the broker and the store ---- */
+	.container {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		padding: 34px 20px 20px;
+		border: 1.5px dashed var(--tint-border);
+		border-radius: 8px;
+		background: rgba(234, 247, 239, 0.45);
+	}
+
+	.container__label {
+		position: absolute;
+		top: 9px;
+		left: 20px;
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		font-size: 11px;
+		font-weight: $font-weight-semibold;
+		letter-spacing: 0.09em;
+		text-transform: uppercase;
+		color: var(--acc-strong);
+	}
+
+	@include media-down(md) {
+		.container {
+			padding: 34px 12px 12px;
+		}
+
+		.container__label {
+			left: 12px;
+		}
+
+		.node {
+			padding: 14px;
+		}
+
+		.node--endpoint {
+			padding: 12px 14px;
+		}
+	}
+
+	// On a phone the meta and role lines go under the title, past the icon, instead of squeezing it.
+	@include media-down(sm) {
+		.head,
+		.node--endpoint {
+			flex-wrap: wrap;
+		}
+
+		.meta {
+			flex-basis: 100%;
+			margin: 4px 0 0 32px;
+		}
+
+		.node--endpoint .role {
+			flex-basis: 100%;
+			margin: 2px 0 0 38px;
+			text-align: left;
+		}
+	}
+</style>
