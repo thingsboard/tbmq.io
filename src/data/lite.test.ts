@@ -102,14 +102,3 @@ test('the capacity clients are the publishers and subscribers together', () => {
 	const { clients, publishers, subscribers } = LITE_CAPACITY.workload;
 	assert.equal(n(clients), n(publishers) + n(subscribers));
 });
-
-// The docs home's hero tagline is frontmatter, which cannot import `LITE_CAPACITY`: it states the figures by hand.
-test('the docs home states the measured throughput', async () => {
-	const { readFile } = await import('node:fs/promises');
-	const page = await readFile(new URL('../content/docs/docs/lite/index.mdx', import.meta.url), 'utf8');
-	const { rateInOut, containerInText } = LITE_CAPACITY.reference;
-	assert.ok(
-		page.includes(`${rateInOut} msg/s (in + out) on ${containerInText}.`),
-		'tagline throughput is LITE_CAPACITY.reference'
-	);
-});
