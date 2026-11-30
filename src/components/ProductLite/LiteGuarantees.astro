@@ -23,22 +23,10 @@ const guarantees = [
 	},
 ];
 
-const { reference, bestEffort } = LITE_CAPACITY;
+const { workload, reference, bestEffort } = LITE_CAPACITY;
 const capacity = [
-	{
-		container: reference.container,
-		note: 'reference',
-		rate: `${reference.rate} msg/s in`,
-		inOut: `${reference.rateInOut} in + out`,
-		latency: `Ack p99 ${reference.ackP99MedianMs} ms median, ${reference.ackP99WorstMs} ms worst 10-second window`,
-	},
-	{
-		container: bestEffort.container,
-		note: 'best effort',
-		rate: `${bestEffort.rate} msg/s in`,
-		inOut: `${bestEffort.rateInOut} in + out`,
-		latency: '—',
-	},
+	{ ...reference, note: 'Reference' },
+	{ ...bestEffort, note: 'Best effort' },
 ];
 ---
 
@@ -74,8 +62,9 @@ const capacity = [
 					<thead>
 						<tr>
 							<th scope="col">Container</th>
+							<th scope="col">MQTT clients</th>
 							<th scope="col">Highest sustained rate</th>
-							<th scope="col">Acknowledgment latency</th>
+							<th scope="col">Ack latency, p99</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -83,13 +72,23 @@ const capacity = [
 							capacity.map((row) => (
 								<tr>
 									<th scope="row">
-										{row.container} <span class="note">({row.note})</span>
+										<span class="value">{row.container}</span>
+										<span class="sub">{row.note}</span>
 									</th>
 									<td>
-										<span class="rate">{row.rate}</span>
-										<span class="in-out">{row.inOut}</span>
+										<span class="value">{workload.clients}</span>
+										<span class="sub">
+											{workload.publishers} publishers, {workload.subscribers} subscribers
+										</span>
 									</td>
-									<td>{row.latency}</td>
+									<td>
+										<span class="value rate">{row.rate} msg/s in</span>
+										<span class="sub">{row.rateInOut} in + out</span>
+									</td>
+									<td>
+										<span class="value">{row.ackP99MedianMs} ms median</span>
+										<span class="sub">{row.ackP99WorstMs} ms worst window</span>
+									</td>
 								</tr>
 							))
 						}
@@ -97,8 +96,9 @@ const capacity = [
 				</table>
 			</div>
 			<p class="workload reveal">
-				9,000 publishers and 1,000 persistent subscribers, QoS 1, 402-byte messages, on a volume throttled to the AWS
-				gp3 baseline, 10 minutes per rate. <a href="/docs/lite/guarantees-and-limits/#capacity">How it was measured</a>.
+				Persistent subscribers, QoS 1, 402-byte messages, a volume throttled to the AWS gp3 baseline, 10 minutes per
+				rate; latency is the ack p99 of each 10-second window.
+				<a href="/docs/lite/guarantees-and-limits/#capacity">How it was measured</a>.
 			</p>
 		</div>
 	</div>
@@ -211,7 +211,7 @@ const capacity = [
 	table {
 		width: 100%;
 		border-collapse: collapse;
-		min-width: 560px;
+		min-width: 680px;
 	}
 
 	th,
@@ -239,20 +239,19 @@ const capacity = [
 		font-weight: $font-weight-semibold;
 	}
 
-	.note {
-		font-weight: $font-weight-normal;
-		color: var(--color-text-secondary);
+	.value {
+		white-space: nowrap;
 	}
 
 	.rate {
 		font-weight: $font-weight-semibold;
 		color: var(--color-brand);
-		white-space: nowrap;
 	}
 
-	.in-out {
+	.sub {
 		display: block;
 		@include text-s;
+		font-weight: $font-weight-normal;
 		color: var(--color-text-secondary);
 		white-space: nowrap;
 	}

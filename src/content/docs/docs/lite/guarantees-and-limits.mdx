@@ -81,7 +81,7 @@ so the traffic through the broker, in and out, is twice the rate in.
 | Container | Highest sustained rate, in | In + out | Ack p99 (median / worst 10-s window) |
 |---|---|---|---|
 | {LITE_CAPACITY.reference.container} (reference) | **{LITE_CAPACITY.reference.rate} msg/s** | {LITE_CAPACITY.reference.rateInOut} msg/s | {LITE_CAPACITY.reference.ackP99MedianMs} / {LITE_CAPACITY.reference.ackP99WorstMs} ms |
-| {LITE_CAPACITY.bestEffort.container} (best effort) | {LITE_CAPACITY.bestEffort.rate} msg/s | {LITE_CAPACITY.bestEffort.rateInOut} msg/s | — |
+| {LITE_CAPACITY.bestEffort.container} (best effort) | {LITE_CAPACITY.bestEffort.rate} msg/s | {LITE_CAPACITY.bestEffort.rateInOut} msg/s | {LITE_CAPACITY.bestEffort.ackP99MedianMs} / {LITE_CAPACITY.bestEffort.ackP99WorstMs} ms |
 
 - "Sustained" means no lost, refused or dropped message, no trimmed or expired queue message, a pipeline that does not
   grow, and an ack p99 under 100 ms in every 10-second window. At 2 CPUs the next rate tried, 9,000 msg/s, failed on

@@ -96,3 +96,9 @@ test('the in + out figures are twice the rates in', () => {
 	assert.equal(n(bestEffort.rateInOut), 2 * n(bestEffort.rate));
 	assert.equal(reference.rateInOutShort, `${n(reference.rateInOut) / 1000}K`);
 });
+
+test('the capacity clients are the publishers and subscribers together', () => {
+	const n = (v: string) => Number(v.replace(/,/g, ''));
+	const { clients, publishers, subscribers } = LITE_CAPACITY.workload;
+	assert.equal(n(clients), n(publishers) + n(subscribers));
+});

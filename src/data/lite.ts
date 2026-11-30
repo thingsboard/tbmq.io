@@ -96,6 +96,12 @@ export const LITE_RUN_CMD = liteRunCmd();
  * the broker, in and out (how broker throughput is usually quoted), is twice that: `rateInOut`.
  */
 export const LITE_CAPACITY = {
+	/** The MQTT clients connected in every run: `publishers` + `subscribers`. */
+	workload: {
+		clients: '10,000',
+		publishers: '9,000',
+		subscribers: '1,000',
+	},
 	/** The container the broker is sized for. */
 	reference: {
 		container: '2 CPUs, 2 GB',
@@ -117,5 +123,7 @@ export const LITE_CAPACITY = {
 		rate: '3,750',
 		/** msg/s in + out */
 		rateInOut: '7,500',
+		ackP99MedianMs: 24,
+		ackP99WorstMs: 28,
 	},
 } as const;
