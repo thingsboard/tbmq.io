@@ -128,10 +128,12 @@ const stats: Stat[] = [
 		max-width: 820px;
 	}
 
+	// As wide as the command, so the text sits centred under the subtitle; the right padding keeps the
+	// longest line clear of the Copy button.
 	.command {
 		position: relative;
-		width: 100%;
-		max-width: 760px;
+		width: fit-content;
+		max-width: 100%;
 		margin: 0 0 40px;
 		text-align: left;
 		background: rgba(255, 255, 255, 0.06);
@@ -140,10 +142,15 @@ const stats: Stat[] = [
 
 		pre {
 			margin: 0;
-			padding: 20px 84px 20px 20px;
+			padding: 20px 80px 20px 24px;
 			overflow-x: auto;
 			background: transparent;
 			border: 0;
+
+			// The command scrolls sideways here, under the Copy button: the button gets a row of its own.
+			@include media-down(md) {
+				padding: 48px 20px 20px;
+			}
 		}
 
 		code {
