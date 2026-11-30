@@ -450,7 +450,7 @@ const pathname = Astro.url.pathname;
 		// The page behind the open sheet gets `aria-hidden`, not `inert`: setting `inert` restyles the whole
 		// page, just as the sheet starts to animate. Layers that can sit over the sheet stay accessible: search,
 		// its suggestions, and the cookie notice.
-		const KEEP_ACCESSIBLE = '#tb-search-modal, .gssb_c, #cookie-banner, script, style, template, link';
+		const KEEP_ACCESSIBLE = '#tb-search-modal, .gssb_c, #cc-main, script, style, template, link';
 		const hidePage = (on: boolean) => {
 			for (const el of hiddenSiblings) el.removeAttribute('aria-hidden');
 			hiddenSiblings = [];
@@ -488,9 +488,7 @@ const pathname = Astro.url.pathname;
 		document.addEventListener('keydown', (e) => {
 			// A modal dialog (`DemoDialog`) keeps Tab inside itself.
 			if (e.key !== 'Tab' || !sheetOpen() || searchOpen() || document.querySelector('dialog:modal')) return;
-			const groups = [header, document.querySelector('#cookie-banner.is-visible')]
-				.map(shownControls)
-				.filter((g) => g.length > 0);
+			const groups = [header, document.querySelector('#cc-main .cm')].map(shownControls).filter((g) => g.length > 0);
 			const active = document.activeElement as HTMLElement;
 			const at = groups.findIndex((g) => g.includes(active));
 			// Only step in when focus is outside both groups or at the edge of one; inside a group Tab moves natively.
@@ -509,7 +507,7 @@ const pathname = Astro.url.pathname;
 			if (start) showView(start);
 			sheet.hidden = false;
 			header.setAttribute('data-sm-open', '');
-			// Read by `CookieBanner.astro`, to keep the cookie notice above the sheet.
+			// Read by `CookieConsent.astro`, to keep the cookie notice above the sheet.
 			document.documentElement.setAttribute('data-sm-sheet-open', '');
 			toggle?.setAttribute('aria-expanded', 'true');
 			lockScroll('menu');
@@ -1613,6 +1611,12 @@ const pathname = Astro.url.pathname;
 		> * {
 			flex: 1;
 		}
+	}
+
+	// The cookie card stays over the open sheet (`CookieConsent`), pinned to the bottom of the viewport, and
+	// would cover the foot's Sign in and Try for free: the sheet ends above the card instead.
+	:root[data-cc-open] .sm__sheet {
+		padding-bottom: var(--cc-cover, 0px);
 	}
 
 	// The footer's Sign in and Try for free are styled with the header's buttons, in `HeaderContent`.
