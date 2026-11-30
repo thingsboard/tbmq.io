@@ -1,13 +1,14 @@
 ---
 title: Introduction
-description: TBMQ Lite documentation — run the single-container edition of TBMQ with one Docker command, configure it, back it up, and learn its guarantees and limits.
-customDocsTitle: TBMQ Lite Docs | Single-Container MQTT Broker Documentation
+description: "TBMQ Lite docs: install the single-node MQTT broker with one Docker command, connect clients, configure it, back it up, and learn its guarantees and limits."
+customDocsTitle: TBMQ Lite Docs | Self-Contained MQTT Broker Documentation
 tableOfContents: false
 editUrl: false
 next: false
 hero:
   title: TBMQ Lite Docs
-  tagline: The single-node edition of TBMQ. One container and one data volume, with no Kafka, PostgreSQL or Valkey beside it.
+  # The throughput is `LITE_CAPACITY.reference` (`src/data/lite.ts`); `lite.test.ts` fails when they differ.
+  tagline: "The single-node edition of TBMQ: one container and one data volume, with no external services. 15,000 msg/s (in + out) on 2 CPUs and 2 GB."
   actions:
     - text: Getting started
       icon: rocket
@@ -47,12 +48,12 @@ import { Products, docsLink } from '~/models/site.models';
   />
   <LinkCard
     title="Install"
-    description="One Docker command: ports, the data volume, supported hosts, the first sign-in, health checks and upgrades."
+    description="One Docker command or a Compose file: ports, the data volume, the first sign-in, health checks and upgrades."
     href={docsLink(Products.TBMQ_LITE, 'installation')}
   />
   <LinkCard
     title="Configuration"
-    description="The settings that matter: the store, the disk watermark, memory and JAVA_OPTS, listeners, health and the metrics token."
+    description="The store, the disk watermark, the message pipeline, memory and JAVA_OPTS, listeners, health checks and metrics."
     href={docsLink(Products.TBMQ_LITE, 'installation/config')}
   />
   <LinkCard
@@ -63,6 +64,7 @@ import { Products, docsLink } from '~/models/site.models';
 </CardGrid>
 
 TBMQ Lite shares TBMQ's MQTT features, security and REST API, so those guides live in the TBMQ docs: the
-<DocLink product={Products.TBMQ} path="user-guide" bold={false}>user guide</DocLink>, the
-<DocLink product={Products.TBMQ} path="security/overview" bold={false}>security overview</DocLink> and the
+<DocLink product={Products.TBMQ} path="user-guide" bold={false}>user guide</DocLink> (except APPLICATION clients and
+integrations, see <DocLink product={Products.TBMQ_LITE} path="lite-vs-tbmq" bold={false}>Lite compared with TBMQ</DocLink>),
+the <DocLink product={Products.TBMQ} path="security/overview" bold={false}>security overview</DocLink> and the
 <DocLink product={Products.TBMQ} path="rest-api" bold={false}>REST API</DocLink>.
