@@ -57,7 +57,7 @@ export interface CardInner {
 	mark: { dx: number; size: number };
 	/** Title baseline: `dy` above the status line, `soloDy` when the card shows the title alone. */
 	title: { dx: number; dy: number; soloDy: number };
-	/** The green dot and "broker · active"; absent in the vertical variant. */
+	/** The green dot and `BROKER_SUBLABEL`; absent in the vertical variant. */
 	status?: { dot: { dx: number; dy: number; r: number }; text: { dx: number; dy: number } };
 }
 
