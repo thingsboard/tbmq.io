@@ -2,21 +2,22 @@
 import SectionHeader from '@components/Landing/SectionHeader.astro';
 import { Icon } from 'astro-icon/components';
 
-// The look of `Product/Compliance`. Every line is stated on a TBMQ Lite docs page (install, configuration,
-// backup and restore, comparison).
+// The look of `Product/Compliance`. Every line is stated on a TBMQ Lite docs page: getting started (topic
+// rules, the WebSocket client), install (listeners, health check), configuration (pipeline pause, disk
+// watermark, metrics token), backup and restore, comparison.
 const versions = ['MQTT 3.1', 'MQTT 3.1.1', 'MQTT 5.0'];
 
 const capabilities = [
 	'Persistent sessions with durable offline queues',
 	'Retained messages and shared subscriptions',
 	'Basic, X.509, JWT, SCRAM and HTTP authentication',
-	'Web UI and REST API on one port',
-	'MQTT over WebSocket, plus MQTTS and WSS listeners',
-	'Prometheus metrics behind a token',
-	'Backups from the UI, the REST API or the command line',
-	'A checkpoint before each upgrade that changes the store',
-	'Administrator password changed at the first sign-in',
-	'linux/amd64 and linux/arm64 in one image',
+	'Topic access rules per credential',
+	'MQTT over TCP and WebSocket, with or without TLS',
+	'Web UI with a built-in MQTT client, and a REST API',
+	'Backpressure on publishers and a disk-full guard',
+	'Built-in backups and pre-upgrade checkpoints',
+	'Prometheus metrics and a Docker health check',
+	'Secure defaults: password change, metrics token',
 ];
 ---
 
