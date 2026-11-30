@@ -1,13 +1,13 @@
 ---
 title: Introduction
-description: TBMQ Lite documentation — run the single-container edition of TBMQ with one Docker command, then configure it, back it up and learn its guarantees and limits.
+description: TBMQ Lite documentation — run the single-container edition of TBMQ with one Docker command, configure it, back it up, and learn its guarantees and limits.
 customDocsTitle: TBMQ Lite Docs | Single-Container MQTT Broker Documentation
 tableOfContents: false
 editUrl: false
 next: false
 hero:
   title: TBMQ Lite Docs
-  tagline: The single-container edition of TBMQ. One container and one data volume, with no Kafka, PostgreSQL or Valkey beside it.
+  tagline: The single-node edition of TBMQ. One container and one data volume, with no Kafka, PostgreSQL or Valkey beside it.
   actions:
     - text: Getting started
       icon: rocket
@@ -37,7 +37,7 @@ import { Products, docsLink } from '~/models/site.models';
   />
   <LinkCard
     title="Guarantees and limits"
-    description="When a message is acknowledged, what a crash or a power cut can lose, the DEVICE-only rule and measured capacity."
+    description="When a message is acknowledged, what a crash or a power cut can lose, the DEVICE-only rule and measured throughput."
     href={docsLink(Products.TBMQ_LITE, 'guarantees-and-limits')}
   />
   <LinkCard

@@ -1,6 +1,6 @@
 ---
 title: Install with Docker
-description: "Run TBMQ Lite, the single-node edition of TBMQ, with one Docker command: ports, the data volume, supported hosts, the first sign-in, health checks and upgrades."
+description: "Install TBMQ Lite with one Docker command or Docker Compose: ports, the data volume, supported hosts, the first sign-in, health checks and upgrades."
 sidebar:
   label: Install
   badge:
@@ -47,9 +47,10 @@ database on the volume. It supports **DEVICE** clients only. To see how it diffe
 - **Windows and macOS** through Docker Desktop, for development. Use a named volume, as in the commands below.
   These hosts are not tested in the beta.
 
-The broker is sized for a container with {LITE_CAPACITY.reference.containerInText} of memory; it also starts in less. See
-<DocLink product={Products.TBMQ_LITE} path="guarantees-and-limits">Guarantees and limits</DocLink> for the
-measured capacity.
+The broker is sized for a container with {LITE_CAPACITY.reference.containerInText} of memory, where it sustains
+{LITE_CAPACITY.reference.rateInOut} msg/s of QoS 1 throughput across {LITE_CAPACITY.workload.clients} clients; it also
+starts in less memory. See <DocLink product={Products.TBMQ_LITE} path="guarantees-and-limits">Guarantees and
+limits</DocLink> for how it was measured.
 
 ## Install
 

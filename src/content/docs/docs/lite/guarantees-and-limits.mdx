@@ -1,6 +1,6 @@
 ---
 title: Guarantees and limits
-description: "When TBMQ Lite acknowledges a message, what a crash or a power cut can lose, the DEVICE-only rule, the per-client queue limit, measured capacity and memory notes."
+description: "When TBMQ Lite acknowledges a message, what a crash or a power cut can lose, the DEVICE-only rule, queue limits, measured throughput and memory."
 sidebar:
   label: Guarantees and limits
   badge:
@@ -74,20 +74,21 @@ APPLICATION clients, see <DocLink product={Products.TBMQ_LITE} path="lite-vs-tbm
 ## Capacity
 
 Measured on one host with the store's volume throttled to the baseline of an AWS gp3 volume (3,000 IOPS, 125 MB/s),
-default settings, each rate in one 10-minute run. The workload: 9,000 publishers, 1,000 persistent DEVICE subscribers
+default settings, each rate in one 10-minute run. The workload: {LITE_CAPACITY.workload.clients} MQTT clients,
+{LITE_CAPACITY.workload.publishers} publishers and {LITE_CAPACITY.workload.subscribers} persistent DEVICE subscribers
 that each receive the topics of 9 publishers, QoS 1 both ways, 402-byte messages. Each publish reaches one subscriber,
-so the traffic through the broker, in and out, is twice the rate in.
+so the throughput, in + out, is twice the publish rate.
 
-| Container | Highest sustained rate, in | In + out | Ack p99 (median / worst 10-s window) |
-|---|---|---|---|
-| {LITE_CAPACITY.reference.container} (reference) | **{LITE_CAPACITY.reference.rate} msg/s** | {LITE_CAPACITY.reference.rateInOut} msg/s | {LITE_CAPACITY.reference.ackP99MedianMs} / {LITE_CAPACITY.reference.ackP99WorstMs} ms |
-| {LITE_CAPACITY.bestEffort.container} (best effort) | {LITE_CAPACITY.bestEffort.rate} msg/s | {LITE_CAPACITY.bestEffort.rateInOut} msg/s | {LITE_CAPACITY.bestEffort.ackP99MedianMs} / {LITE_CAPACITY.bestEffort.ackP99WorstMs} ms |
+| Container | Highest sustained throughput | Ack p99 (median / worst 10-s window) |
+|---|---|---|
+| {LITE_CAPACITY.reference.container} (reference) | **{LITE_CAPACITY.reference.rateInOut} msg/s**: {LITE_CAPACITY.reference.rate} in + {LITE_CAPACITY.reference.rate} out | {LITE_CAPACITY.reference.ackP99MedianMs} / {LITE_CAPACITY.reference.ackP99WorstMs} ms |
+| {LITE_CAPACITY.bestEffort.container} (best effort) | **{LITE_CAPACITY.bestEffort.rateInOut} msg/s**: {LITE_CAPACITY.bestEffort.rate} in + {LITE_CAPACITY.bestEffort.rate} out | {LITE_CAPACITY.bestEffort.ackP99MedianMs} / {LITE_CAPACITY.bestEffort.ackP99WorstMs} ms |
 
 - "Sustained" means no lost, refused or dropped message, no trimmed or expired queue message, a pipeline that does not
-  grow, and an ack p99 under 100 ms in every 10-second window. At 2 CPUs the next rate tried, 9,000 msg/s, failed on
-  short latency spikes only.
+  grow, and an ack p99 under 100 ms in every 10-second window. At 2 CPUs the next step, 18,000 msg/s (9,000 in), failed
+  on short latency spikes only.
 - Two other workloads, 20,000 publishers to 10 persistent DEVICE subscribers and 8,000 publishers to 4, sustained
-  7,500 msg/s, the only rate run for them, so their limit is at least that.
+  {LITE_CAPACITY.reference.rateInOut} msg/s, the only rate run for them, so their limit is at least that.
 
 {/* TODO(beta docs): footprint — startup time to healthy and idle RSS of the 2.5.0-beta image (2 GB container, empty and seeded store), from the Phase 4 footprint report, once measured. */}
 
