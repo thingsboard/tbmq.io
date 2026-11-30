@@ -130,7 +130,13 @@ All product identifiers live in `src/models/site.models.ts` as the `Products` en
 | `TBMQ_PE` | `pe/` | `src/content/docs/docs/pe/` |
 | `TBMQ_LITE` | `lite/` | `src/content/docs/docs/lite/` |
 
-Adding a member to the enum means touching every exhaustive `Record<Products, …>` that hangs off it — `productDocsPrefix` (`site.models.ts`), `productVersions` (`util/path-utils.ts`), `productSuffix` (`ImageGallery.astro`), `repoMap` (`Landing/GitHubButton.astro`), `META_BY_PRODUCT` (`open-graph/_shared/product-meta.ts`). `astro check` fails loudly on each, which is the intended safety net. Don't add non-TBMQ product content — this is a TBMQ-only site.
+Adding a member to the enum means touching every exhaustive `Record<Products, …>` that hangs off it — `productDocsPrefix` (`site.models.ts`), `productVersions` (`util/path-utils.ts`), `productSuffix` (`ImageGallery.astro`), `repoMap` (`Landing/GitHubButton.astro`), `META_BY_PRODUCT` (`open-graph/_shared/product-meta.ts`). `astro check` fails loudly on each, which is the intended safety net. It cannot see the rest of the job:
+
+- a sidebar for the product in `astro.sidebar.ts`, added to the combined `sidebar` export **and** to `sidebarTabLinksByPrefix` (ahead of `'/docs/'`). Without the last, `starlight/Sidebar.astro` matches the product's pages against `'/docs/'`, and tabs labelled like Community's lead into the Community docs;
+- an entry in `FAMILIES` in `VersionSwitcher.astro`, or the product's pages light no pill in the docs picker and nothing there leads to them;
+- an entry in the `Partial` `productFallback` of `ImageGallery.astro`, if the product should fall back to another product's images.
+
+Don't add non-TBMQ product content — this is a TBMQ-only site.
 
 **URL pattern:** `/docs/[product-prefix][page-slug]/` → e.g. `/docs/getting-started/` (CE), `/docs/pe/...` (PE), `/docs/lite/...` (TBMQ Lite).
 
@@ -175,7 +181,8 @@ Still written by hand, so a rename has to search for them:
 - the image name `thingsboard/tbmq-lite` as plain text: the Deployment row of `lite-vs-tbmq.mdx` and its copy in `ProductLite/LiteCompare.astro`;
 - the image and the volume in the one-off `docker run` commands of `backup-and-restore.mdx` (other entrypoints, no ports, so the builder does not fit them);
 - the container and volume name in fenced commands and prose (`docker logs -f tbmq-lite`, `docker volume rm tbmq-lite`);
-- the port table of the install guide;
+- the ports wherever prose, a URL or a client command names them: the install guide's port table and first sign-in, the URLs in `backup-and-restore.mdx` and `config.mdx` (`localhost:8083`, the Prometheus target), the WebSocket URL and `mosquitto` commands in `getting-started.mdx`, and port 8083 in `ProductLite/LiteCta.astro` and `LiteFeatures.astro`. They are the broker's defaults, so they change only when the product's do;
+- the workload of the reference capacity run: the paragraph above the Capacity table in `guarantees-and-limits.mdx` and its summary in `ProductLite/LiteGuarantees.astro`;
 - the figures of the other capacity runs in `guarantees-and-limits.mdx`.
 
 ### Custom Plugins

@@ -86,7 +86,12 @@ export function liteUpgradeCmd(tag: string): string {
 /** The command the install guide leads with, and the one the product page's hero offers to copy. */
 export const LITE_RUN_CMD = liteRunCmd();
 
-/** Measured capacity: the highest sustained rate per container size, and the ack latency at it. */
+/**
+ * Measured capacity: the highest sustained rate per container size, and the ack latency at it. The
+ * run's workload is prose in two places, the paragraph above the Capacity table in
+ * `docs/lite/guarantees-and-limits.mdx` and its summary in `ProductLite/LiteGuarantees.astro`: update
+ * both when a re-measurement changes it.
+ */
 export const LITE_CAPACITY = {
 	/** The container the broker is sized for. */
 	reference: {
