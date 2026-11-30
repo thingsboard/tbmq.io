@@ -199,15 +199,19 @@ const { toc } = Astro.locals.starlightRoute;
 				if (!pane.matches(':popover-open')) return;
 				// Starlight makes `.main-frame`, and this button with it, inert while the sidebar is open, so
 				// focus would drop to <body>. Move it into the sidebar, and back here once the sidebar closes.
+				// The page's link in the tree: the docs picker above it marks the current edition's pill `page` too.
 				const here =
-					pane.querySelector<HTMLElement>('a[aria-current="page"]') ?? pane.querySelector<HTMLElement>('a[href]');
+					pane.querySelector<HTMLElement>('sl-sidebar-state-persist a[aria-current="page"]') ??
+					pane.querySelector<HTMLElement>('a[href]');
 				here?.focus();
 				// The `toggle` event of this opening is still to come, so wait for the closing one.
 				const onToggle = (event: Event) => {
 					if ((event as ToggleEvent).newState !== 'closed') return;
 					pane.removeEventListener('toggle', onToggle);
+					// Focus is lost if it is on <body> or on something no longer shown: a link in the closed
+					// sidebar, or the header's close button, which hides with it.
 					const active = document.activeElement;
-					if (!active || active === document.body || pane.contains(active)) sidebarToggle.focus();
+					if (!active || active === document.body || !active.getClientRects().length) sidebarToggle.focus();
 				};
 				pane.addEventListener('toggle', onToggle);
 			});
