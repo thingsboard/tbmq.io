@@ -1569,15 +1569,10 @@ const pathname = Astro.url.pathname;
 				display: none;
 			}
 
+			// No divider between section rows and page rows, unlike upstream: TBMQ's row mixes the two
+			// (Products, Live Demo, Performance, Company…), so the list keeps the row's order undivided.
 			.sm__list > li + li {
 				border-top: 0;
-			}
-
-			// One divider between the section rows and the page rows (IoT Hub, Pricing).
-			.sm__list > li:has(> button) + li:has(> a) {
-				margin-top: 12px;
-				padding-top: 12px;
-				border-top: 1px solid var(--sm-rule);
 			}
 
 			.sm__sheet-row {
