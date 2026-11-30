@@ -97,6 +97,16 @@ test('vertical variant geometry', () => {
 		]
 	);
 	assert.equal(v.lanes.length, 7);
+	assert.deepEqual(v.tag, { x: 118, y: 93, w: 124, h: 22, rx: 11, tx: 180, ty: 108 }); // centred on the frame's top edge
+	assert.deepEqual(
+		v.lanes.slice(0, 4).map((l) => l.d),
+		[
+			'M60 60C60 82 70 82 70 104',
+			'M140 60C140 82 102 82 102 104',
+			'M220 60C220 82 258 82 258 104',
+			'M300 60C300 82 290 82 290 104',
+		]
+	); // publisher ports in pairs either side of the tag
 	assert.deepEqual(v.peers, []);
 	assert.deepEqual(v.captions, []);
 	assert.deepEqual(v.text, { title: 18, tag: 12 }); // tag 12, not the mockup's 11, so it holds the floor down to a 300 px render
@@ -118,6 +128,33 @@ test('everything lies inside its box', () => {
 	const labelDy = h.labelDy ?? Number.NaN;
 	assert.equal(labelDy, 44); // labels sit this far below the node centre
 	for (const c of h.clients) assert.ok(c.y + labelDy + 4 <= h.box.h, 'label baseline + descent');
+});
+
+/** Points along a lane, a single cubic `M x0 y0 C x1 y1 x2 y2 x3 y3`. */
+function lanePoints(d: string, steps = 64): [number, number][] {
+	const n = (d.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
+	assert.equal(n.length, 8, d);
+	return Array.from({ length: steps + 1 }, (_, i) => {
+		const t = i / steps;
+		const u = 1 - t;
+		const b = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t];
+		return [0, 1].map((axis) => b.reduce((sum, weight, k) => sum + weight * n[2 * k + axis], 0)) as [number, number];
+	});
+}
+
+test('no lane runs under the cluster tag', () => {
+	// The tag is opaque and drawn over the lanes, so a lane under it would hide its pulse.
+	for (const v of [horizontalVariant(), verticalVariant()]) {
+		const { x, y, w, h } = v.tag;
+		v.lanes.forEach((lane, i) => {
+			for (const [px, py] of lanePoints(lane.d)) {
+				assert.ok(
+					px < x || px > x + w || py < y || py > y + h,
+					`${v.key} lane ${i} passes under the tag at (${px.toFixed(1)}, ${py.toFixed(1)})`
+				);
+			}
+		});
+	}
 });
 
 test('label floor thresholds derive from the data', () => {

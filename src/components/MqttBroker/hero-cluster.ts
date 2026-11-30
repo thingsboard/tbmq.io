@@ -237,8 +237,17 @@ export function verticalVariant(): Variant {
 	const pubs = spread(PUBLISHERS.length, box.w / 2, 80).map((x, i) => ({ ...PUBLISHERS[i], x, y: 40, r }));
 	const subs = spread(SUBSCRIBERS.length, box.w / 2, 90).map((x, i) => ({ ...SUBSCRIBERS[i], x, y: bottom + 66, r }));
 
-	// Lanes run into ports spread along the frame's top and bottom edges.
-	const inPorts = spread(pubs.length, midX, 44);
+	// The tag is centred on the frame's top edge, so the copy above it and the cards below share its axis.
+	const tagW = 124;
+	const tag = { x: midX - tagW / 2, y: frame.y - 11, w: tagW, h: 22, rx: 11 };
+
+	// Publisher lanes land on the top edge in pairs either side of the tag, `portClear` units clear of it:
+	// the tag is opaque and drawn over the lanes, so a port under it would hide that lane's pulse.
+	// Subscriber lanes leave from ports spread along the bottom edge.
+	const portStep = 32;
+	const portClear = 16;
+	const pairOff = portClear + portStep / 2;
+	const inPorts = [...spread(2, tag.x - pairOff, portStep), ...spread(2, tag.x + tag.w + pairOff, portStep)];
 	const inLanes = pubs.map((p, i) => {
 		const my = (p.y + r + top) / 2;
 		return `M${p.x} ${p.y + r}C${p.x} ${my} ${inPorts[i]} ${my} ${inPorts[i]} ${top}`;
@@ -248,8 +257,6 @@ export function verticalVariant(): Variant {
 		const my = (bottom + s.y - r) / 2;
 		return `M${outPorts[i]} ${bottom}C${outPorts[i]} ${my} ${s.x} ${my} ${s.x} ${s.y - r}`;
 	});
-
-	const tag = { x: frame.x + 18, y: frame.y - 11, w: 124, h: 22, rx: 11 };
 
 	return {
 		key: 'v',
