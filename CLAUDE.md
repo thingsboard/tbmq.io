@@ -170,21 +170,21 @@ Add a screenshot only when it is genuinely necessary (for example, the UI itself
 
 `src/data/versions.ts` — centralized product version strings. **Never hardcode version strings** in Docker image tags, download URLs, or code blocks. Import from `~/data/versions`.
 
-The file holds exactly five constants: `TBMQ_VER`, `TBMQ_PREV_VER`, `TBMQ_PE_VER`, `TBMQ_BRANCH`, and `TBMQ_LITE_VER` (the `thingsboard/tbmq-lite` image tag used by the TBMQ Lite pages under `docs/lite/`). The other products' constants have been removed.
+The file holds exactly five constants: `TBMQ_VER`, `TBMQ_PREV_VER`, `TBMQ_PE_VER`, `TBMQ_BRANCH`, and `TBMQ_LITE_VER` (the `thingsboard/tbmq-lite` image tag: every command `src/data/lite.ts` builds, the `/product/lite/` JSON-LD `softwareVersion` and the "Current releases" line of `llms.txt`). The other products' constants have been removed.
 
 `src/data/lite.ts` holds what the TBMQ Lite product page and the Lite docs both show:
 
-- **The command that starts the broker.** `liteRunCmd()` builds every `docker run` variant (the lead command `LITE_RUN_CMD`, which the hero also offers, and the password, bind-mount, settings and logback variants under `docs/lite/installation/`), `liteComposeFile()` the Compose file, and `liteUpgradeCmd()` the whole upgrade block (pull, stop, remove, run). Change a port, the volume or the image there, and add a new variant through the builder rather than as a literal; `lite.test.ts` pins the text.
+- **The command that starts the broker.** `liteRunCmd()` builds every `docker run` variant (the lead command `LITE_RUN_CMD`, which the hero also offers, and the password, bind-mount, settings and logback variants under `docs/lite/installation/`), `liteComposeFile()` the Compose file, and `liteUpgradeCmd()` the whole upgrade block (pull, stop, remove, run). Change a port, the volume or the image there, and add a new variant through the builder rather than as a literal; `lite.test.ts` pins the text. A command that is not a `docker run` of the broker (the backup and restore helpers, `docker cp`, `docker stop`) takes the image, the container and the volume from `liteImage()`, `LITE_CONTAINER` and `LITE_VOLUME`, never as literals.
 - **The measured capacity**, `LITE_CAPACITY`: read by the hero, the guarantees and comparison sections, the two docs tables and the install guide's sizing sentence.
 
 Still written by hand, so a rename has to search for them:
 
-- the image name `thingsboard/tbmq-lite` as plain text: the Deployment row of `lite-vs-tbmq.mdx` and its copy in `ProductLite/LiteCompare.astro`;
-- the image and the volume in the one-off `docker run` commands of `backup-and-restore.mdx` (other entrypoints, no ports, so the builder does not fit them);
+- the helper container names `tbmq-lite-backup` and `tbmq-lite-restore` in the commands of `backup-and-restore.mdx`, and its prose about the `tbmq-lite` volume (`-v tbmq-lite:/data`);
 - the container and volume name in fenced commands and prose (`docker logs -f tbmq-lite`, `docker volume rm tbmq-lite`);
-- the ports wherever prose, a URL or a client command names them: the install guide's port table and first sign-in, the URLs in `backup-and-restore.mdx` and `config.mdx` (`localhost:8083`, the Prometheus target), the WebSocket URL and `mosquitto` commands in `getting-started.mdx`, and port 8083 in `ProductLite/LiteCta.astro` and `LiteFeatures.astro`. They are the broker's defaults, so they change only when the product's do;
+- the ports wherever prose, a URL or a client command names them: the install guide's port table and first sign-in, the URLs in `backup-and-restore.mdx` and `config.mdx` (`localhost:8083`, the Prometheus target), the WebSocket URL and `mosquitto` commands in `getting-started.mdx`, and port 8083 in `ProductLite/LiteCta.astro`. They are the broker's defaults, so they change only when the product's do;
 - the workload of the reference capacity run: the paragraph above the Capacity table in `guarantees-and-limits.mdx` and its summary in `ProductLite/LiteGuarantees.astro`;
-- the figures of the other capacity runs in `guarantees-and-limits.mdx`.
+- in `guarantees-and-limits.mdx`, the shape of the two other capacity workloads (20,000 publishers to 10 subscribers, 8,000 to 4; their rate is `LITE_CAPACITY.otherWorkloadsRateInOut`) and the Footprint table, including its `15,000 msg/s` memory row. A `msg/s` figure in a Lite docs `description:` is checked against `LITE_CAPACITY` by `lite.test.ts`;
+- the rows of the comparison table and the "Which one to pick" cards that `ProductLite/LiteCompare.astro` repeats from `lite-vs-tbmq.mdx`, and the DEVICE-only, no integrations line in `ProductLite/LiteFeatures.astro`; the docs page names both files.
 
 ### Custom Plugins
 
@@ -293,6 +293,7 @@ Per-page OG cards (1200×630 PNG) are generated at build time by Satori + Resvg.
 ## Releasing a New TBMQ Version
 
 - `src/data/versions.ts` — set `TBMQ_PREV_VER` to the outgoing `TBMQ_VER`, then bump `TBMQ_VER`, `TBMQ_PE_VER`, and `TBMQ_BRANCH`; docs code blocks, install commands and the CE→PE same-version examples in `upgrade-instructions.mdx` pick these up.
+- TBMQ Lite is built from the TBMQ repository at the TBMQ version (`msa/tbmq-lite`), so a release that publishes a `thingsboard/tbmq-lite` image also sets `TBMQ_LITE_VER` to its tag. Until then it keeps the beta tag, which every Lite command, the `/product/lite/` JSON-LD and `llms.txt` show.
 - Release notes are hand-written prose: add the new version's section to `src/content/_includes/docs/mqtt-broker/releases.mdx` (separate CE and PE-conditional blocks; the changelog page links there).
 
 ## Code Style
