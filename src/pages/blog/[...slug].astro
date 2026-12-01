@@ -776,16 +776,11 @@ const jsonLd = {
 			margin: var(--spacing-8) 0;
 		}
 
-		pre {
-			margin: var(--spacing-6) 0;
-			border-radius: var(--radius-md);
-			overflow-x: auto;
-		}
-
-		// Expressive Code keeps its styles in `@layer starlight.components`, and unlayered rules beat
-		// every layer: the reset (`* { margin: 0; padding: 0 }` in _base.scss) zeroed the code's inline
-		// padding, and the `pre` and `figure` rules here pushed the code away from its frame's title bar.
-		// `revert-layer` hands everything inside a code block back to Expressive Code.
+		// Every code block in a post is rendered by Expressive Code, which keeps its styles in
+		// `@layer starlight.components`, and unlayered rules beat every layer: the reset
+		// (`* { margin: 0; padding: 0 }` in _base.scss) zeroed the code's inline padding, and the
+		// `figure` rule above pushed the code away from its frame's title bar. `revert-layer` hands
+		// everything inside a code block back to Expressive Code, so style code blocks here.
 		.expressive-code {
 			margin: var(--spacing-6) 0;
 
