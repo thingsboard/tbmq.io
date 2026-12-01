@@ -50,8 +50,8 @@ database on the volume. It supports **DEVICE** clients only. To see how it diffe
 | Host | Architectures | Status |
 |---|---|---|
 | Linux with Docker Engine | `linux/amd64`, `linux/arm64` | Supported. One image serves both architectures. |
-| Raspberry Pi OS, 64-bit | `linux/arm64` | Supported, not tested in the beta. A 32-bit OS cannot run the image. |
-| Windows and macOS with Docker Desktop | `linux/amd64`, `linux/arm64` | Supported, not tested in the beta. Use a named volume, as in the commands below. |
+| Raspberry Pi OS, 64-bit | `linux/arm64` | Supported. A 32-bit OS cannot run the image. |
+| Windows and macOS with Docker Desktop | `linux/amd64`, `linux/arm64` | Supported. Use a named volume, as in the commands below. |
 
 The broker is sized for a container with {LITE_CAPACITY.reference.containerInText} of memory, where it sustains
 {LITE_CAPACITY.reference.rateInOut} msg/s of QoS 1 throughput across {LITE_CAPACITY.workload.clients} clients; it also
