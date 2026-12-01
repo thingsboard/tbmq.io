@@ -41,12 +41,6 @@ const stats: Stat[] = [
 			<pre><code>{command}</code></pre>
 			<button type="button" class="copy" data-copy={command} aria-label="Copy the docker run command">Copy</button>
 		</div>
-		{/* The install guide's caution: the password variable counts only on the first start, with an empty volume. */}
-		<p class="command-note">
-			On a host others can reach, <a href="/docs/lite/installation/#set-the-password-at-install"
-				>set the administrator password at install</a
-			>.
-		</p>
 
 		<div class="buttons">
 			<a class="btn btn-white" href="/docs/lite/installation/">Install TBMQ Lite</a>
@@ -141,7 +135,7 @@ const stats: Stat[] = [
 		position: relative;
 		width: fit-content;
 		max-width: 100%;
-		margin: 0 0 16px;
+		margin: 0 0 40px;
 		text-align: left;
 		background: rgba(255, 255, 255, 0.06);
 		border: 1px solid rgba(255, 255, 255, 0.16);
@@ -167,17 +161,6 @@ const stats: Stat[] = [
 			white-space: pre;
 			background: transparent;
 			padding: 0;
-		}
-	}
-
-	.command-note {
-		@include text-s;
-		color: rgba(255, 255, 255, 0.72);
-		margin: 0 0 40px;
-
-		a {
-			color: $color-white;
-			text-decoration: underline;
 		}
 	}
 
