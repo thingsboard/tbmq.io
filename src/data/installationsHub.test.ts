@@ -40,14 +40,27 @@ test('every TBMQ chip opens the Professional guide, except the Community-only on
 	}
 });
 
-// A Lite chip picks the install guide's tab with `?setup=<id>`; an id the guide does not have opens the first tab.
+// A Lite chip picks the install guide's tab with a query parameter, `?setup=<id>`. It works only while a tab group of
+// the guide reads that parameter (`urlParam`) and holds a tab with that id: without either, the chip quietly opens
+// the remembered or the first tab.
 test('every Lite chip opens a tab the Lite install guide has', () => {
 	const guide = readFileSync(new URL('../content/docs/docs/lite/installation/index.mdx', import.meta.url), 'utf8');
 	const lite = installSections.find((section) => section.id === 'tbmq-lite');
 	const items = lite!.options!.flatMap((group) => group.items);
 	assert.ok(items.length > 0, 'the hub has Lite chips');
 	for (const item of items) {
-		const setup = new URL(item.href, 'https://tbmq.io').searchParams.get('setup');
-		assert.match(guide, new RegExp(`<TabItem label="${item.label}"[^>]* id="${setup}"`), item.href);
+		const url = new URL(item.href, 'https://tbmq.io');
+		const params = [...url.searchParams];
+		assert.equal(params.length, 1, `${item.href} names one tab`);
+		const [[param, id]] = params as [[string, string]];
+		// The section the chip scrolls to: from its `##` heading to the next one.
+		const section = guide.split(/^(?=## )/m).find((part) => {
+			const title = part.match(/^## (.+)$/m)?.[1] ?? '';
+			return `#${title.toLowerCase().replace(/\s+/g, '-')}` === url.hash;
+		});
+		assert.ok(section, `${item.href}: the guide has the section`);
+		// A `<TabItem>` inside a `<Tabs urlParam>` group of that section, with no `</Tabs>` between them.
+		const group = `<Tabs[^>]* urlParam="${param}"[^>]*>(?:(?!</Tabs>)[\\s\\S])*`;
+		assert.match(section, new RegExp(`${group}<TabItem label="${item.label}"[^>]* id="${id}"`), item.href);
 	}
 });
