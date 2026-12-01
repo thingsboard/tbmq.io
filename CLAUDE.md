@@ -234,6 +234,8 @@ Starlight ships compiled files under `dist/` since 0.42 and exports only a few p
 - `src/content/docs/` — documentation pages rendered by Starlight (the TBMQ docs tree)
 - `src/pages/` — special routes and TBMQ marketing/landing pages: root `index.astro`, `product/` (product landing, `privacy-policy`, `terms-of-use`), `pricing/`, `installations/`, `company/`, `contact-us` (+ `contact-us-thanks`), `live-demo`, `performance/` (benchmark), `mqtt/` (the MQTT learn hub, ~35 pages), `cookie-policy/`, `blog/`, `open-graph/` (OG generation), `404.astro`, `llms.txt` / `llms-small.txt`
 
+**Blog covers** live in `src/assets/images/blog/<slug>/cover.webp` and a post's `featuredImage` is the relative path to that file (`'../../assets/images/blog/<slug>/cover.webp'`); `Blog/BlogCover.astro` renders them at the sizes each card needs. Images inside a post's body stay in `public/images/blog/<slug>/`.
+
 ### Typography & Design System
 
 All non-doc pages (landing, marketing, standalone pages) share a unified typography system defined as SCSS mixins in `src/styles/_variables.scss`.
