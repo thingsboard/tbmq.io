@@ -132,8 +132,8 @@ To start with a password of your own, set `TBMQ_ADMIN_PASSWORD` on the first sta
 
 <Code code={composeFilePassword} lang="yaml" title="docker-compose.yml" />
 
-Write each `$` in the password as `$$`. Compose reads `$` as the start of a variable: `Str0ng$ecret` would set the
-password `Str0ng`. Then start it for the first time:
+Write each `$` in the password as `$$`, and each `'` as `''`. Compose reads `$` as the start of a variable:
+`Str0ng$ecret` would set the password `Str0ng`. Then start it for the first time:
 
 ```bash
 docker compose up -d

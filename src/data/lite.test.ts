@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import {
 	LITE_CAPACITY,
 	LITE_CONTAINER,
@@ -93,7 +94,7 @@ test('the Compose file names the container and the volume as the run command doe
 			'      - "8083:8083"',
 			'      - "8084:8084"',
 			'    environment:',
-			'      TBMQ_ADMIN_PASSWORD: "choose-a-strong-password"',
+			"      TBMQ_ADMIN_PASSWORD: 'choose-a-strong-password'",
 			'    volumes:',
 			'      - tbmq-lite:/data',
 			'',
@@ -103,6 +104,13 @@ test('the Compose file names the container and the volume as the run command doe
 		].join('\n')
 	);
 	assert.ok(!liteComposeFile().includes('environment:'), 'no environment block without settings');
+});
+
+// Single-quoted YAML keeps a backslash as it is; only the quote itself is doubled.
+test('the Compose file keeps a value as written, doubling a single quote', () => {
+	assert.ok(
+		liteComposeFile({ TBMQ_ADMIN_PASSWORD: "it's\\t$$x" }).includes("      TBMQ_ADMIN_PASSWORD: 'it''s\\t$$x'")
+	);
 });
 
 // Each publish of the capacity workload reaches one subscriber: in + out is twice the rate in.
@@ -121,4 +129,17 @@ test('the capacity clients are the publishers and subscribers together', () => {
 	const { clients, publishers, subscribers } = LITE_CAPACITY.workload;
 	assert.equal(n(clients), n(publishers) + n(subscribers));
 	assert.equal(LITE_CAPACITY.workload.publishersPerSubscriber, n(publishers) / n(subscribers));
+});
+
+// Frontmatter cannot import `LITE_CAPACITY`, so a meta description that quotes a rate copies it by hand. Each one must
+// be the measured in + out rate, or a re-measurement leaves search snippets and OG cards on the old figure.
+test('every msg/s figure in a Lite docs description is the measured in + out rate', () => {
+	const dir = new URL('../content/docs/docs/lite/', import.meta.url);
+	const pages = readdirSync(dir, { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.mdx'));
+	const quoted = pages.flatMap((page) => {
+		const description = readFileSync(new URL(page, dir), 'utf8').match(/^description: "(.*)"$/m)?.[1] ?? '';
+		return [...description.matchAll(/([\d,]+) msg\/s/g)].map((m) => [page, m[1]] as const);
+	});
+	assert.ok(quoted.length > 0, 'a Lite description quotes the rate');
+	for (const [page, rate] of quoted) assert.equal(rate, LITE_CAPACITY.reference.rateInOut, page);
 });

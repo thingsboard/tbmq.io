@@ -61,9 +61,11 @@ export function liteRunCmd({
 }
 
 /**
- * The same container as a Compose file. `env` maps a variable to its value. The container and the volume
- * are named outright: Compose would otherwise prefix both with the project, and every other command
- * (logs, backup, restore, upgrade) addresses them as `tbmq-lite`.
+ * The same container as a Compose file. `env` maps a variable to its value, written single-quoted: YAML then takes
+ * every character as it is except `'` (doubled here), where a double-quoted value would turn `\t` or `\n` into a
+ * control character and refuse other backslashes. Compose still reads `$`, so the docs say to write it `$$`.
+ * The container and the volume are named outright: Compose would otherwise prefix both with the project, and every
+ * other command (logs, backup, restore, upgrade) addresses them as `tbmq-lite`.
  */
 export function liteComposeFile(env: Record<string, string> = {}): string {
 	const settings = Object.entries(env);
@@ -75,7 +77,9 @@ export function liteComposeFile(env: Record<string, string> = {}): string {
 		`    restart: ${RESTART}`,
 		'    ports:',
 		...PORTS.map((port) => `      - "${port}:${port}"`),
-		...(settings.length ? ['    environment:', ...settings.map(([name, value]) => `      ${name}: "${value}"`)] : []),
+		...(settings.length
+			? ['    environment:', ...settings.map(([name, value]) => `      ${name}: '${value.replaceAll("'", "''")}'`)]
+			: []),
 		'    volumes:',
 		`      - ${VOLUME}:${DATA_DIR}`,
 		'',
