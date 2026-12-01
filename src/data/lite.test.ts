@@ -1,6 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LITE_CAPACITY, LITE_RUN_CMD, liteComposeFile, liteRunCmd, liteUpgradeCmd } from './lite.ts';
+import {
+	LITE_CAPACITY,
+	LITE_CONTAINER,
+	LITE_RUN_CMD,
+	LITE_VOLUME,
+	liteComposeFile,
+	liteImage,
+	liteRunCmd,
+	liteUpgradeCmd,
+} from './lite.ts';
 import { TBMQ_LITE_VER } from './versions.ts';
 
 // The docs show the command in several variants. Each is built by `liteRunCmd`, and these pin the
@@ -13,6 +22,14 @@ const IMAGE = `thingsboard/tbmq-lite:${TBMQ_LITE_VER}`;
 test('the lead command: the ports, the named volume and the released image', () => {
 	assert.equal(liteRunCmd(), [RUN, PORTS, `  -v tbmq-lite:/data ${IMAGE}`].join('\n'));
 	assert.equal(LITE_RUN_CMD, liteRunCmd());
+});
+
+// The backup and restore helpers address the broker by these names; they must be the ones the run command uses.
+test('the container, the volume and the image the helpers use are those of the run command', () => {
+	assert.equal(liteImage(), IMAGE);
+	assert.equal(liteImage('<old version>'), 'thingsboard/tbmq-lite:<old version>');
+	assert.ok(LITE_RUN_CMD.startsWith(`docker run -d --name ${LITE_CONTAINER} `));
+	assert.ok(LITE_RUN_CMD.includes(`-v ${LITE_VOLUME}:/data `));
 });
 
 test('settings go on their own lines, between the ports and the volume', () => {

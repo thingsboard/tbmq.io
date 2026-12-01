@@ -1,6 +1,7 @@
 ---
 title: Backup and restore
 description: "Back up TBMQ Lite from the web UI, the REST API or the command line, and restore a backup or a pre-upgrade checkpoint."
+customDocsTitle: TBMQ Lite Backup and Restore | Back Up and Recover the MQTT Broker
 sidebar:
   label: Backup and restore
   badge:
@@ -8,57 +9,84 @@ sidebar:
     variant: caution
 ---
 
-import { Aside, Code, Steps } from '@astrojs/starlight/components';
+import { Aside, CardGrid, Code, Steps } from '@astrojs/starlight/components';
+import Card from '~/components/Landing/Card.astro';
 import DocLink from '@components/DocLink.astro';
 import { Products } from '~/models/site.models';
-import { TBMQ_LITE_VER } from '~/data/versions';
-import { liteRunCmd } from '~/data/lite';
+import { LITE_CONTAINER, LITE_VOLUME, liteImage, liteRunCmd } from '~/data/lite';
+
+{/* The container, the volume and the image come from `src/data/lite.ts`, as in the install guide. Backups are named
+    by date and time, so a new one never replaces the last. */}
 
 export const restBackup = `TOKEN=$(curl -s -X POST http://localhost:8083/api/auth/login \\
   -H 'Content-Type: application/json' \\
   -d '{"username":"sysadmin@thingsboard.org","password":"<password>"}' | jq -r .token)
-curl -f -o tbmq-lite-backup.tar.gz \\
+curl -f -o "tbmq-lite-backup-$(date +%F-%H%M%S).tar.gz" \\
   -H "X-Authorization: Bearer $TOKEN" \\
   http://localhost:8083/api/system/backup`;
 
-export const cliBackup = `docker stop tbmq-lite
-docker run --name tbmq-lite-backup -v tbmq-lite:/data \\
-  --entrypoint java thingsboard/tbmq-lite:${TBMQ_LITE_VER} \\
+export const cliBackup = `docker stop ${LITE_CONTAINER}
+docker run --name tbmq-lite-backup -v ${LITE_VOLUME}:/data \\
+  --entrypoint java ${liteImage()} \\
   -Djava.library.path=/usr/share/tbmq-lite/native --enable-native-access=ALL-UNNAMED \\
   -cp /usr/share/tbmq-lite/app/tbmq-lite.jar \\
   org.thingsboard.mqtt.broker.dao.rocksdb.backup.StoreBackupCommand \\
   --store-path /data/db --out /tmp/tbmq-lite-backup.tar.gz
-docker cp tbmq-lite-backup:/tmp/tbmq-lite-backup.tar.gz .
+docker cp tbmq-lite-backup:/tmp/tbmq-lite-backup.tar.gz "tbmq-lite-backup-$(date +%F-%H%M%S).tar.gz"
 docker rm tbmq-lite-backup
-docker start tbmq-lite`;
+docker start ${LITE_CONTAINER}`;
 
-export const restoreCmd = `docker stop tbmq-lite
-docker create --name tbmq-lite-restore --user 0:0 -v tbmq-lite:/data \\
-  --entrypoint bash thingsboard/tbmq-lite:${TBMQ_LITE_VER} -c 'set -e
+export const stopCmd = `docker stop ${LITE_CONTAINER}`;
+
+export const restoreCmd = `BACKUP=tbmq-lite-backup-<date-time>.tar.gz
+docker create --name tbmq-lite-restore --user 0:0 -v ${LITE_VOLUME}:/data \\
+  --entrypoint bash ${liteImage()} -c 'set -e
     rm -rf /data/restore && mkdir /data/restore
     tar -xzf /tmp/backup.tar.gz -C /data/restore db
     rm -rf /data/db && mv /data/restore/db /data/db && rmdir /data/restore'
-docker cp tbmq-lite-backup.tar.gz tbmq-lite-restore:/tmp/backup.tar.gz
+docker cp "$BACKUP" tbmq-lite-restore:/tmp/backup.tar.gz
 docker start -a tbmq-lite-restore
-docker rm tbmq-lite-restore
-docker start tbmq-lite`;
+docker rm tbmq-lite-restore`;
 
-export const listCheckpointsCmd = `docker run --rm -v tbmq-lite:/data --entrypoint ls \\
-  thingsboard/tbmq-lite:${TBMQ_LITE_VER} -l /data/backups`;
+export const startCmd = `docker start ${LITE_CONTAINER}`;
 
-export const restoreCheckpointCmd = `docker stop tbmq-lite
-docker run --rm -v tbmq-lite:/data -e CHECKPOINT=<checkpoint name> \\
-  --entrypoint bash thingsboard/tbmq-lite:${TBMQ_LITE_VER} -c 'set -e
+export const logsCmd = `docker logs ${LITE_CONTAINER}`;
+
+export const listCheckpointsCmd = `docker run --rm -v ${LITE_VOLUME}:/data --entrypoint ls \\
+  ${liteImage()} -l /data/backups`;
+
+export const restoreCheckpointCmd = `docker stop ${LITE_CONTAINER}
+docker run --rm -v ${LITE_VOLUME}:/data -e CHECKPOINT=<checkpoint name> \\
+  --entrypoint bash ${liteImage()} -c 'set -e
     rm -rf /data/db.restore
     cp -a "/data/backups/$CHECKPOINT" /data/db.restore
     rm -rf /data/db && mv /data/db.restore /data/db'`;
 
-export const startOldCmd = `docker rm tbmq-lite
+export const startOldCmd = `docker rm ${LITE_CONTAINER}
 ${liteRunCmd({ tag: '<old version>' })}`;
 
 TBMQ Lite keeps all its data in the store under `/data/db`: sessions and their queues, retained messages, credentials,
 providers, users, settings and statistics. A backup is a consistent copy of that store in one `.tar.gz` archive. The
 broker does not back itself up: schedule backups and keep them off the host.
+
+<CardGrid>
+  <Card title="From the web UI" icon="tabler:download" headingLevel={3}>
+    While the broker runs, in one click. See [From the UI](#from-the-ui).
+  </Card>
+
+  <Card title="With the REST API" icon="tabler:api" headingLevel={3}>
+    While the broker runs, from a script or a scheduled job. See [With the REST API](#with-the-rest-api).
+  </Card>
+
+  <Card title="From the command line" icon="tabler:terminal-2" headingLevel={3}>
+    With the broker stopped, in a helper container. See [Back up a stopped broker](#back-up-a-stopped-broker).
+  </Card>
+
+  <Card title="Pre-upgrade checkpoint" icon="tabler:history" headingLevel={3}>
+    Taken by the broker before an upgrade changes the store. See
+    [Restore a pre-upgrade checkpoint](#restore-a-pre-upgrade-checkpoint).
+  </Card>
+</CardGrid>
 
 <Aside type="caution">
   Copying `/data` while the broker runs does not give a usable backup: the store's files change underneath the copy.
@@ -68,8 +96,10 @@ broker does not back itself up: schedule backups and keep them off the host.
 A backup holds the BCrypt hashes of the client and user passwords and the broker's token signing key. Store it like
 a secret.
 
-The commands on this page use the container and the volume of the install guide, both named `tbmq-lite`. If the
-broker keeps its data in a bind mount, put the host directory in place of `tbmq-lite` in `-v tbmq-lite:/data`.
+The commands on this page use the container and the volume of the install guide, both named `tbmq-lite`; the Compose
+file names them the same. If the broker keeps its data in a bind mount, put the host directory in place of `tbmq-lite`
+in `-v tbmq-lite:/data`.
+
 
 ## Back up a running broker
 
@@ -81,7 +111,7 @@ card.
 ### With the REST API
 
 `GET /api/system/backup` streams the same archive. It needs a system administrator's token. One backup runs at a time;
-a second request while one runs is refused.
+a second request while one runs is refused. The example uses `curl` and `jq`:
 
 <Code code={restBackup} lang="bash" />
 
@@ -93,8 +123,7 @@ exits with code 2 and changes nothing. It writes the same archive as the REST AP
 <Code code={cliBackup} lang="bash" />
 
 The command runs in a helper container, writes the archive inside it, and `docker cp` copies it to the current
-directory. Exit code 0 means the archive is written. `docker cp` replaces a `tbmq-lite-backup.tar.gz` already in the
-current directory, and so does `curl -o` in the REST example: move an earlier backup away or rename it first.
+directory, named by the date and time. Exit code 0 means the archive is written.
 
 ## Restore a backup
 
@@ -105,17 +134,24 @@ an older version is upgraded on start; one from a newer version is refused.
 
 1. **Stop the broker.**
 
+   <Code code={stopCmd} lang="bash" />
+
 2. **Replace the store with the archive's `db` directory.**
 
-   With the backup file `tbmq-lite-backup.tar.gz` in the current directory and the volume `tbmq-lite`. The helper
-   container runs as root so that the restored files keep their owner, uid `799`; it unpacks the archive before it
-   removes the current store:
+   Run this in the directory of the backup, with its file name in `BACKUP`. The helper container runs as root so that
+   the restored files keep their owner, uid `799`; it unpacks the archive before it removes the current store:
 
    <Code code={restoreCmd} lang="bash" />
 
-3. **Check the log.**
+3. **Start the broker.**
 
-   `docker logs tbmq-lite` shows the broker starting on the restored store.
+   <Code code={startCmd} lang="bash" />
+
+4. **Check the log.**
+
+   <Code code={logsCmd} lang="bash" />
+
+   The log shows the broker starting on the restored store.
 
 </Steps>
 

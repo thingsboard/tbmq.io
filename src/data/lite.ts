@@ -17,6 +17,16 @@ const PORTS = [1883, 8083, 8084];
 const VOLUME = 'tbmq-lite';
 const DATA_DIR = '/data';
 
+/** The container's name. Every command in the docs addresses the broker by it. */
+export const LITE_CONTAINER = NAME;
+/** The named volume that holds `/data`. */
+export const LITE_VOLUME = VOLUME;
+
+/** The image with a tag: the released one unless given. */
+export function liteImage(tag: string = TBMQ_LITE_VER): string {
+	return `${IMAGE}:${tag}`;
+}
+
 export interface LiteRunOptions {
 	/** `-e` values, one line each: `STORE_WAL_SYNC=always`. */
 	env?: string[];
@@ -39,7 +49,7 @@ export function liteRunCmd({
 	mounts = [],
 	tag = TBMQ_LITE_VER,
 }: LiteRunOptions = {}): string {
-	const image = `${IMAGE}:${tag}`;
+	const image = liteImage(tag);
 	const data = `-v ${volume}:${DATA_DIR}`;
 	return [
 		`docker run -d --name ${NAME} --restart ${RESTART}`,
@@ -60,7 +70,7 @@ export function liteComposeFile(env: Record<string, string> = {}): string {
 	return [
 		'services:',
 		`  ${NAME}:`,
-		`    image: ${IMAGE}:${TBMQ_LITE_VER}`,
+		`    image: ${liteImage()}`,
 		`    container_name: ${NAME}`,
 		`    restart: ${RESTART}`,
 		'    ports:',
@@ -80,7 +90,7 @@ export function liteComposeFile(env: Record<string, string> = {}): string {
  * Built here so the image pulled is the image run.
  */
 export function liteUpgradeCmd(tag: string): string {
-	return [`docker pull ${IMAGE}:${tag}`, `docker stop ${NAME}`, `docker rm ${NAME}`, liteRunCmd({ tag })].join('\n');
+	return [`docker pull ${liteImage(tag)}`, `docker stop ${NAME}`, `docker rm ${NAME}`, liteRunCmd({ tag })].join('\n');
 }
 
 /** The command the install guide leads with, and the one the product page's hero offers to copy. */
