@@ -54,8 +54,6 @@
 </theme-toggle>
 
 <script>
-	declare const StarlightThemeProvider: { updatePickers: (theme: string) => void } | undefined;
-
 	type Theme = 'auto' | 'dark' | 'light';
 
 	const storageKey = 'starlight-theme';
@@ -90,10 +88,6 @@
 		document.querySelectorAll('theme-toggle').forEach((toggle) => {
 			toggle.setAttribute('data-theme', theme);
 		});
-		// Keep Starlight pickers in sync if they exist
-		if (typeof StarlightThemeProvider !== 'undefined') {
-			StarlightThemeProvider.updatePickers(theme);
-		}
 	}
 
 	matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
@@ -106,9 +100,6 @@
 			const current = loadTheme();
 			// Only theme-aware pages render the switch (`HeaderConfig.themeToggle`): apply the stored preference.
 			applyTheme(current);
-			if (typeof StarlightThemeProvider !== 'undefined') {
-				StarlightThemeProvider.updatePickers(current);
-			}
 
 			this.querySelector('button')?.addEventListener('click', () => {
 				const current = parseTheme(this.getAttribute('data-theme'));

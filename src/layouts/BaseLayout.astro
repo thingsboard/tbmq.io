@@ -7,7 +7,6 @@ import UtmTracker from '../components/UtmTracker.astro';
 import ThirdPartyScripts from '../components/ThirdPartyScripts.astro';
 import SeoMeta from '../components/SeoMeta.astro';
 import ThemeProvider from '../components/starlight/ThemeProvider.astro';
-import { Icon } from '@astrojs/starlight/components';
 import { formatMarketingTitle } from '~/consts';
 import { getOgImageUrl } from '~/util/getOgImageUrl';
 import { marketingJsonLd } from '~/util/structuredData';
@@ -133,23 +132,6 @@ const headerConfig = resolveHeaderConfig({ look: 'marketing', hero, search, them
 	</head>
 
 	<body>
-		{
-			/* Theme-switcher icon palette (light/dark/auto) that `StarlightThemeProvider.updatePickers()`
-		    clones into the theme-select label icon. Rendered here at the top of <body> instead of
-		    <head> because a warmed `astro dev` traps hoisted <style> blocks inside any <head>
-		    <template>, unstyling the page (https://github.com/withastro/astro/issues/16994).
-		    Only needed where the switcher exists (not on forceLightTheme pages). */
-		}
-		{
-			!forceLightTheme && (
-				<template id="theme-icons">
-					<Icon name="sun" class="light" />
-					<Icon name="moon" class="dark" />
-					<Icon name="laptop" class="auto" />
-				</template>
-			)
-		}
-
 		<Header gitHubPlatform={gitHubPlatform} headerConfig={headerConfig} />
 		<CookieConsent />
 		<UtmTracker />
