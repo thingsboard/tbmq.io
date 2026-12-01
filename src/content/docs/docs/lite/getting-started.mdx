@@ -21,6 +21,13 @@ see <DocLink product={Products.TBMQ_LITE} path="installation#supported-hosts" bo
 
 ## Start TBMQ Lite
 
+<Aside type="caution">
+  On a machine others can reach, set the administrator password with the first start instead of step 4, see
+  <DocLink product={Products.TBMQ_LITE} path="installation#set-the-password-at-install" bold={false}>Set the password at install</DocLink>.
+  It applies only to an empty data volume, so decide before you run the container. The install guide also covers
+  Docker Compose and bind mounts.
+</Aside>
+
 <Steps>
 
 1. **Run the container.**
@@ -46,12 +53,6 @@ see <DocLink product={Products.TBMQ_LITE} path="installation#supported-hosts" bo
    dialog that walks the same steps in the UI; close it with **Got it!** to follow this guide.
 
 </Steps>
-
-<Aside type="caution">
-  On a machine others can reach, set the administrator password when you start the broker instead, see
-  <DocLink product={Products.TBMQ_LITE} path="installation#set-the-password-at-install" bold={false}>Set the password at install</DocLink>. The
-  install guide also covers Docker Compose and bind mounts.
-</Aside>
 
 ## Publish and subscribe from the web UI
 

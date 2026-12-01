@@ -170,7 +170,8 @@ List the checkpoints:
 
 <Code code={listCheckpointsCmd} lang="bash" />
 
-Until the first upgrade takes one, there is no `/data/backups`, and `ls` reports `No such file or directory`.
+Until an upgrade takes a checkpoint, the listing is empty (`total 0`), or `ls` reports `No such file or directory`
+when no backup has run yet either.
 
 To go back to one, replace the store with a copy of it. The checkpoint itself stays untouched:
 

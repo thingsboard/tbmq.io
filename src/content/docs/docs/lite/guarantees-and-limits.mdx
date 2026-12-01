@@ -19,8 +19,8 @@ TBMQ Lite's promises in short, with the details below:
 
 <CardGrid>
   <Card title="Acknowledged once handed off" icon="tabler:circle-check" headingLevel={3}>
-    A QoS 1 or 2 publish is acknowledged once it is handed to online subscribers and the write-ahead log holds a copy
-    for each subscriber with a session.
+    A QoS 1 or 2 publish is acknowledged once it is handed to online subscribers without a persistent session and
+    the write-ahead log holds a copy for each subscriber with one.
   </Card>
 
   <Card title="A crash loses nothing acknowledged" icon="tabler:shield-check" headingLevel={3}>
