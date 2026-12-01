@@ -101,6 +101,8 @@ export const LITE_CAPACITY = {
 		clients: '10,000',
 		publishers: '9,000',
 		subscribers: '1,000',
+		/** Each subscriber receives the topics of this many publishers: `publishers` / `subscribers`. */
+		publishersPerSubscriber: 9,
 	},
 	/** The container the broker is sized for. */
 	reference: {

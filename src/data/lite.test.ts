@@ -103,4 +103,5 @@ test('the capacity clients are the publishers and subscribers together', () => {
 	const n = (v: string) => Number(v.replace(/,/g, ''));
 	const { clients, publishers, subscribers } = LITE_CAPACITY.workload;
 	assert.equal(n(clients), n(publishers) + n(subscribers));
+	assert.equal(LITE_CAPACITY.workload.publishersPerSubscriber, n(publishers) / n(subscribers));
 });

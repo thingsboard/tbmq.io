@@ -1,6 +1,7 @@
 ---
 title: Guarantees and limits
-description: "When TBMQ Lite acknowledges a message, what a crash or a power cut can lose, the DEVICE-only rule, queue limits, measured throughput and memory."
+description: "What TBMQ Lite guarantees and where it stops: acknowledgement, what a crash or power cut can lose, DEVICE-only clients, queue limits and 15,000 msg/s throughput."
+customDocsTitle: TBMQ Lite Guarantees and Limits | Durability, Queues and Throughput
 sidebar:
   label: Guarantees and limits
   badge:
@@ -8,10 +9,33 @@ sidebar:
     variant: caution
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+import { Aside, CardGrid } from '@astrojs/starlight/components';
+import Card from '~/components/Landing/Card.astro';
 import DocLink from '@components/DocLink.astro';
 import { Products } from '~/models/site.models';
 import { LITE_CAPACITY } from '~/data/lite';
+
+TBMQ Lite's promises in short, with the details below:
+
+<CardGrid>
+  <Card title="Acknowledged once handed off" icon="tabler:circle-check" headingLevel={3}>
+    A QoS 1 or 2 publish is acknowledged once it is handed to online subscribers and the write-ahead log holds a copy
+    for each subscriber with a session.
+  </Card>
+
+  <Card title="A crash loses nothing acknowledged" icon="tabler:shield-check" headingLevel={3}>
+    An out-of-memory exit or a `docker kill` loses no acknowledged message. When the broker starts again,
+    sessions pick up their queues.
+  </Card>
+
+  <Card title="A power cut: about 1 s" icon="tabler:bolt" headingLevel={3}>
+    The store syncs to disk every second by default. `STORE_WAL_SYNC=always` closes that window.
+  </Card>
+
+  <Card title="DEVICE clients only" icon="tabler:router" headingLevel={3}>
+    Devices connect and share subscriptions as usual. APPLICATION clients and integrations need TBMQ.
+  </Card>
+</CardGrid>
 
 ## When a publish is acknowledged
 
@@ -28,18 +52,25 @@ If a persistent copy or a retained update cannot be written, because the disk is
 fails, the publish fails: an MQTT 5 publisher gets an error reason code (`0x97`, Quota exceeded, for the disk), an
 MQTT 3.x publisher is disconnected.
 
+A full message pipeline refuses publishes the same way, and drops a QoS 0 publish. It holds 100,000 publishes, or 10%
+of the heap, by default, and the broker stops reading from publishers at 80% of either; see
+<DocLink product={Products.TBMQ_LITE} path="installation/config#message-pipeline">Message pipeline</DocLink>.
+
 ## What a failure can lose
 
 - **Process crash** (an out-of-memory exit, `docker kill`): no acknowledged message is lost.
 - **Power cut or host crash:** the WAL reaches the disk about every `STORE_WAL_SYNC_INTERVAL_MS` (1 second by
   default), counted from the end of the previous sync. Up to that interval, plus the time a sync takes, of acknowledged
-  messages can be lost; a failed sync is retried one interval later, so the window grows while syncs fail. With `STORE_WAL_SYNC=always` the WAL is synced
-  on every write, which closes the window and costs write throughput.
+  messages can be lost; a failed sync is retried one interval later, so the window grows while syncs fail. With
+  `STORE_WAL_SYNC=always` the WAL is synced on every write, which closes the window and costs write throughput.
 - **Duplicates:** QoS 2 is exactly-once while the broker runs. A QoS 1 or QoS 2 message in flight when the process
   dies can reach persistent subscribers twice: its copies may already be stored while the publisher, which never got
-  its acknowledgment, sends it again. Clustered TBMQ has the same window.
-- **Copying `/data` of a running broker** does not give a usable backup. Use the
-  <DocLink product={Products.TBMQ_LITE} path="installation/backup-and-restore">backup</DocLink> instead.
+  its acknowledgment, sends it again. TBMQ has the same window.
+
+<Aside type="caution">
+  Copying `/data` of a running broker does not give a usable backup. Use the
+  <DocLink product={Products.TBMQ_LITE} path="installation/backup-and-restore" bold={false}>backup</DocLink> instead.
+</Aside>
 
 ## DEVICE clients only
 
@@ -60,12 +91,12 @@ subscriptions (`$share/<group>/<topic>`) as usual.
 ## Persistent DEVICE queues
 
 A persistent DEVICE client gets the QoS 1 and QoS 2 messages published while it is offline, from a queue kept in the
-store. The limits are the same as in clustered TBMQ:
+store. The limits are the same as in TBMQ:
 
 - At most 10,000 messages per client by default (`MQTT_PERSISTENT_SESSION_DEVICE_PERSISTED_MESSAGES_LIMIT`, up to
   65,535). When a queue is full, its oldest messages are removed and counted in `trimmedDeviceMsgs_total`.
 - A stored message is kept for one week by default (`MQTT_PERSISTENT_SESSION_DEVICE_PERSISTED_MESSAGES_TTL`), or until
-  its message expiry interval ends.
+  its message expiry interval, counted from when the broker received it, ends.
 
 A backend that subscribes to the traffic of many devices fills its queue quickly: at 1,000 msg/s the default limit
 covers 10 seconds offline. A backend that must ride out longer outages at high rates belongs on clustered TBMQ with
@@ -76,7 +107,7 @@ APPLICATION clients, see <DocLink product={Products.TBMQ_LITE} path="lite-vs-tbm
 Measured on one host with the store's volume throttled to the baseline of an AWS gp3 volume (3,000 IOPS, 125 MB/s),
 default settings, each rate in one 10-minute run. The workload: {LITE_CAPACITY.workload.clients} MQTT clients,
 {LITE_CAPACITY.workload.publishers} publishers and {LITE_CAPACITY.workload.subscribers} persistent DEVICE subscribers
-that each receive the topics of 9 publishers, QoS 1 both ways, 402-byte messages. Each publish reaches one subscriber,
+that each receive the topics of {LITE_CAPACITY.workload.publishersPerSubscriber} publishers, QoS 1 both ways, 402-byte messages. Each publish reaches one subscriber,
 so the throughput, in + out, is twice the publish rate.
 
 | Container | Highest sustained throughput | Ack p99 (median / worst 10-s window) |
@@ -91,9 +122,20 @@ so the throughput, in + out, is twice the publish rate.
 - Two other workloads, 20,000 publishers to 10 persistent DEVICE subscribers and 8,000 publishers to 4, sustained
   {LITE_CAPACITY.otherWorkloadsRateInOut} msg/s, the only rate run for them, so their limit is at least that.
 
-{/* TODO(beta docs): footprint — startup time to healthy and idle RSS of the 2.5.0-beta image (2 GB container, empty and seeded store), from the Phase 4 footprint report, once measured. */}
+## Footprint
 
-## Memory
+{/* From the footprint report of the image built from tbmq develop/2.x (abb8cae0e). Measured apart from the capacity
+    runs above, so not read from `LITE_CAPACITY`. */}
+
+| Measurement | Result |
+|---|---|
+| Startup to healthy (2 CPUs, 2 GB, empty store) | About 8.5 s, on amd64 and arm64 |
+| Memory at idle, 5 minutes after start | 340–390 MiB on amd64, 430–500 MiB on arm64 |
+| Memory at 15,000 msg/s (in + out) for 60 minutes, 2 GB | Levels off at 870–880 MiB (amd64) |
+| Image size, uncompressed | 277 MB on amd64, 296 MB on arm64 |
+
+Memory is the resident memory (RSS) of the broker's process. The idle figures cover a 1 GB or 2 GB container, with an
+empty store or one holding 10,000 credentials and 1,000 persistent sessions.
 
 - The start script sizes the JVM from the container's memory limit, see
   <DocLink product={Products.TBMQ_LITE} path="installation/config#memory-and-java_opts">Memory and JAVA_OPTS</DocLink>.
@@ -105,7 +147,7 @@ so the throughput, in + out, is twice the publish rate.
 ## Other limits
 
 - **One node.** No clustering, no failover, no node drain. Several TBMQ Lite containers are independent brokers.
-- **No integrations** (HTTP, MQTT, Kafka) and no MQTT bridge.
+- **No integrations** (HTTP, Kafka, or MQTT, which bridges to another broker).
 - **Metrics:** the series of Kafka, SQL write queues, APPLICATION clients and integrations are absent, and
   `incomingPublishMsg` has fewer counters, see
   <DocLink product={Products.TBMQ_LITE} path="installation/config#metrics">Metrics</DocLink>.
