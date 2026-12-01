@@ -119,8 +119,10 @@ a second request while one runs is refused with `409`. The example uses `curl` a
 
 ## Back up a stopped broker
 
-The backup command opens the store itself, so it runs only while the broker is stopped; with the broker running it
-exits with code 2 and changes nothing. It writes the same archive as the REST API:
+The backup command opens the store itself, so it runs only while the broker is stopped. With the broker running it
+exits with code 2 and leaves the stored data as it is, but its attempt rotates the store's log: the broker goes on
+logging to `/data/db/LOG.old.<timestamp>`, and a new `/data/db/LOG` is started. On a stopped broker it writes the
+same archive as the REST API:
 
 <Code code={cliBackup} lang="bash" />
 

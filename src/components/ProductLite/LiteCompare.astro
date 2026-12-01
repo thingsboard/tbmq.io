@@ -4,6 +4,7 @@ import ProductTile from '@components/ProductTile.astro';
 import { Icon } from 'astro-icon/components';
 
 // A cut of the table on docs/lite/lite-vs-tbmq, shortened for the product page; the measured figures are in `LiteGuarantees`.
+// The docs page names this file: a change to a row both show goes in both.
 const rows: { label: string; lite: string; tbmq: string }[] = [
 	{
 		label: 'Deployment',
@@ -13,7 +14,7 @@ const rows: { label: string; lite: string; tbmq: string }[] = [
 	{
 		label: 'Scaling and failover',
 		lite: 'One node; several containers are independent brokers',
-		tbmq: 'Horizontal scaling across nodes',
+		tbmq: 'Horizontal scaling and failover across nodes',
 	},
 	{ label: 'Client types', lite: 'DEVICE', tbmq: 'DEVICE and APPLICATION' },
 	{ label: 'Integrations', lite: 'None', tbmq: 'HTTP, MQTT, Kafka' },
