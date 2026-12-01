@@ -68,7 +68,7 @@ const FAMILIES: Family[] = [
 const currentProduct = getVersionFromURL(Astro.url.pathname);
 
 // An edition is active when its own product is current or one of its variants is:
-// a TBMQ Lite page keeps the Community pill lit.
+// a TBMQ Lite page keeps the Community pill lit, and the lit pill links to the current product's page, not TBMQ's.
 const isEditionActive = (e: Edition): boolean =>
 	e.product === currentProduct || !!e.variants?.some((v) => v.product === currentProduct);
 
@@ -108,7 +108,7 @@ const activeVariant = variants?.find((v) => v.product === currentProduct);
 					{currentFamily.editions.map((e) => (
 						<a
 							class:list={['ps-pill', { 'is-active': isEditionActive(e) }]}
-							href={href(e.product)}
+							href={href(isEditionActive(e) ? currentProduct : e.product)}
 							aria-current={e.product === currentProduct ? 'page' : isEditionActive(e) ? 'true' : undefined}
 						>
 							{e.label}
@@ -323,6 +323,15 @@ const activeVariant = variants?.find((v) => v.product === currentProduct);
 						trigger.focus();
 					}
 				});
+
+				// Tab out of the list moves focus to what sits under it, so focus leaving both closes it. Focus moving
+				// to nothing (a click on plain text) does not: the document click below handles that.
+				const onFocusOut = (e: FocusEvent) => {
+					const next = e.relatedTarget as Node | null;
+					if (next && !trigger.contains(next) && !popover.contains(next) && isOpen()) close();
+				};
+				trigger.addEventListener('focusout', onFocusOut);
+				popover.addEventListener('focusout', onFocusOut);
 			});
 
 			document.addEventListener('click', (e) => {
