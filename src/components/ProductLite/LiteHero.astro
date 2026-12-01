@@ -19,8 +19,9 @@ const stats: Stat[] = [
 		href: '#lite-capacity',
 	},
 	{ value: '1', label: 'Container to run', href: '#lite-build' },
-	// Not plain "Message loss": a power cut can lose about a second (`LiteGuarantees`, below).
-	{ value: '0', label: 'Message loss on a process crash', href: '#lite-guarantees' },
+	// What `LiteGuarantees` promises, below: a crash can still lose a QoS 0 publish or one not yet acknowledged,
+	// and a power cut can lose about a second.
+	{ value: '0', label: 'Acknowledged messages lost on a crash', href: '#lite-guarantees' },
 ];
 ---
 
