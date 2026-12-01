@@ -108,6 +108,10 @@ import {
 
 	function initConsentUi(root: HTMLElement) {
 		const banner = root.querySelector<HTMLElement>('.cm')!;
+		// For `--cc-cover`, below: 0 once a choice hides the card.
+		new ResizeObserver(() => {
+			document.documentElement.style.setProperty('--cc-card-h', `${banner.offsetHeight}px`);
+		}).observe(banner);
 		const dialog = root.querySelector<HTMLDialogElement>('.pm')!;
 		const preferences = bindModalDialog(dialog);
 		const switches = [...dialog.querySelectorAll<HTMLInputElement>('input[data-category]')];
@@ -211,6 +215,15 @@ import {
 		cursor: pointer;
 	}
 
+	// Below `md` the card is a strip across the bottom of the viewport: `--cc-cover` is the height it takes up
+	// while it shows. On phones the open menu sheet (`SiteMenu`) ends above it, so the card does not cover the
+	// sheet's Sign in and Try for free.
+	:root[data-cc-open] {
+		@include media-down(md) {
+			--cc-cover: calc(var(--cc-card-h, 0px) + 8px);
+		}
+	}
+
 	#cc-main {
 		@media print {
 			display: none;
@@ -244,8 +257,8 @@ import {
 			overflow-y: auto;
 			padding: 20px 20px 12px;
 
-			// The open phone menu lifts its header to 10000 and would cover the card. `Landing/HeaderContent.astro`
-			// sets the flag.
+			// The open phone menu lifts its header to 10000 and would cover the card. `SiteMenu.astro` sets
+			// the flag. The search dialog (10001, later in the page) still covers the card.
 			:root[data-sm-sheet-open] & {
 				z-index: 10001;
 			}

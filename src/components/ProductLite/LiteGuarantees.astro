@@ -1,0 +1,276 @@
+---
+import SectionHeader from '@components/Landing/SectionHeader.astro';
+import { Icon } from 'astro-icon/components';
+import { LITE_CAPACITY } from '~/data/lite';
+
+// Wording follows docs/lite/guarantees-and-limits; where that page hedges, so does this one.
+const guarantees = [
+	{
+		icon: 'tabler:checks',
+		// Not "acknowledged means stored", as for clustered TBMQ: Lite stores only what a persistent session needs.
+		title: 'When a publish is acknowledged',
+		text: 'A QoS 1 or 2 publish is acknowledged once it is handed to every online subscriber without a persistent session and written to the write-ahead log for each one with a session.',
+	},
+	{
+		icon: 'tabler:refresh-alert',
+		title: 'A crash loses nothing acknowledged',
+		text: 'An out-of-memory exit or a docker kill loses no acknowledged message. When the broker starts again, persistent sessions pick up their queued messages.',
+	},
+	{
+		icon: 'tabler:plug-x',
+		title: 'A power cut can lose about a second',
+		text: 'The write-ahead log reaches the disk about once a second by default. Syncing on every write closes the window, at a cost in write throughput.',
+	},
+];
+
+const { workload, reference, bestEffort } = LITE_CAPACITY;
+const capacity = [
+	{ ...reference, note: 'Reference' },
+	{ ...bestEffort, note: 'Best effort' },
+];
+---
+
+<section id="lite-guarantees">
+	<div class="inner">
+		<SectionHeader
+			class="reveal"
+			title="MQTT delivery and durability guarantees"
+			subtitle="When TBMQ Lite acknowledges a message, and what a crash or a power cut can lose."
+		/>
+		<div class="cards">
+			{
+				guarantees.map((g, i) => (
+					<div class="guarantee reveal" style={`--reveal-delay: ${i * 90}ms`}>
+						<div class="guarantee-head">
+							<Icon name={g.icon} class="lite-guarantee-icon" />
+							<h3 class="guarantee-title">{g.title}</h3>
+						</div>
+						<p class="guarantee-text">{g.text}</p>
+					</div>
+				))
+			}
+		</div>
+		<a class="more reveal" href="/docs/lite/guarantees-and-limits/">
+			Guarantees and limits
+			<Icon name="tabler:arrow-right" class="lite-more-icon" />
+		</a>
+
+		<div id="lite-capacity" class="capacity">
+			<h2 class="sub-title reveal">Measured capacity</h2>
+			<div class="table-wrap reveal">
+				<table>
+					<thead>
+						<tr>
+							<th scope="col">Container</th>
+							<th scope="col">MQTT clients</th>
+							<th scope="col">Highest sustained throughput</th>
+							<th scope="col">Ack latency, p99</th>
+						</tr>
+					</thead>
+					<tbody>
+						{
+							capacity.map((row) => (
+								<tr>
+									<th scope="row">
+										<span class="value">{row.container}</span>
+										<span class="sub">{row.note}</span>
+									</th>
+									<td>
+										<span class="value">{workload.clients}</span>
+										<span class="sub">
+											{workload.publishers} publishers, {workload.subscribers} subscribers
+										</span>
+									</td>
+									<td>
+										<span class="value rate">{row.rateInOut} msg/s</span>
+										<span class="sub">
+											{row.rate} in + {row.rate} out
+										</span>
+									</td>
+									<td>
+										<span class="value">{row.ackP99MedianMs} ms median</span>
+										<span class="sub">{row.ackP99WorstMs} ms worst window</span>
+									</td>
+								</tr>
+							))
+						}
+					</tbody>
+				</table>
+			</div>
+			<p class="workload reveal">
+				Persistent subscribers, QoS 1, 402-byte messages, a volume throttled to the AWS gp3 baseline, 10 minutes per
+				rate; latency is the ack p99 of each 10-second window.
+				<a href="/docs/lite/guarantees-and-limits/#capacity">How it was measured</a>.
+			</p>
+		</div>
+	</div>
+</section>
+
+<style lang="scss">
+	@use '../../styles/variables' as *;
+
+	#lite-guarantees {
+		padding: $spacing-20 $spacing-6;
+		background-color: var(--color-bg-surface);
+		scroll-margin-top: var(--header-height);
+	}
+
+	.inner {
+		@include container;
+		max-width: 1200px;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
+
+	// The pillars of `Product/ArchitecturePillars`, three to a row.
+	.cards {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 40px 48px;
+		width: 100%;
+
+		@include media-up(lg) {
+			grid-template-columns: repeat(3, 1fr);
+		}
+	}
+
+	.guarantee {
+		border-left: 3px solid $color-pe-dark;
+		padding-left: 24px;
+	}
+
+	.guarantee-head {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		margin-bottom: 10px;
+	}
+
+	:global(.lite-guarantee-icon) {
+		width: 26px;
+		height: 26px;
+		flex-shrink: 0;
+		color: $color-pe;
+	}
+
+	.guarantee-title {
+		font-size: 22px;
+		font-weight: $font-weight-semibold;
+		line-height: 1.3;
+		color: $color-text-primary;
+		margin: 0;
+	}
+
+	.guarantee-text {
+		font-size: 16px;
+		line-height: 1.7;
+		color: $color-text-secondary;
+		margin: 0;
+	}
+
+	.more {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		margin-top: 56px;
+		font-size: 18px;
+		font-weight: $font-weight-medium;
+		color: $color-pe-link;
+		text-decoration: none;
+
+		&:hover {
+			text-decoration: underline;
+		}
+	}
+
+	:global(.lite-more-icon) {
+		width: 18px;
+		height: 18px;
+		flex-shrink: 0;
+	}
+
+	.capacity {
+		width: 100%;
+		max-width: 960px;
+		margin-top: $spacing-20;
+		scroll-margin-top: calc(var(--header-height) + #{$spacing-6});
+	}
+
+	.sub-title {
+		@include subsection-title;
+		color: var(--color-text);
+		text-align: center;
+		margin: 0 0 $spacing-8;
+	}
+
+	.table-wrap {
+		overflow-x: auto;
+		border: 1px solid var(--color-border);
+		border-radius: $radius-xl;
+	}
+
+	table {
+		width: 100%;
+		border-collapse: collapse;
+		min-width: 680px;
+	}
+
+	th,
+	td {
+		padding: $spacing-4 $spacing-5;
+		text-align: left;
+		border-bottom: 1px solid var(--color-border);
+		@include text-table-cell;
+		color: var(--color-text);
+	}
+
+	thead th {
+		@include text-s;
+		font-weight: $font-weight-semibold;
+		color: var(--color-text-secondary);
+		background-color: var(--color-bg-light);
+	}
+
+	tbody tr:last-child th,
+	tbody tr:last-child td {
+		border-bottom: 0;
+	}
+
+	tbody th {
+		font-weight: $font-weight-semibold;
+	}
+
+	.value {
+		white-space: nowrap;
+	}
+
+	.rate {
+		font-weight: $font-weight-semibold;
+		color: var(--color-brand);
+	}
+
+	.sub {
+		display: block;
+		@include text-s;
+		font-weight: $font-weight-normal;
+		color: var(--color-text-secondary);
+		white-space: nowrap;
+	}
+
+	.workload {
+		@include text-s;
+		color: var(--color-text-secondary);
+		margin: $spacing-4 0 0;
+
+		a {
+			color: var(--color-brand);
+			font-weight: $font-weight-medium;
+			text-decoration: none;
+
+			&:hover {
+				text-decoration: underline;
+			}
+		}
+	}
+</style>

@@ -1,7 +1,7 @@
 ---
 import { Icon } from '@astrojs/starlight/components';
 import { Icon as TablerIcon } from 'astro-icon/components';
-import TableOfContentsList from '../../../node_modules/@astrojs/starlight/components-internals/TableOfContents/TableOfContentsList.astro';
+import TableOfContentsList from '../../../node_modules/@astrojs/starlight/dist/components-internals/TableOfContents/TableOfContentsList.astro';
 
 const { toc } = Astro.locals.starlightRoute;
 ---
@@ -85,10 +85,10 @@ const { toc } = Astro.locals.starlightRoute;
 		.icon-close {
 			display: none;
 		}
-		:global(body[data-mobile-menu-expanded]) .icon-open {
+		:global(body:has(#starlight__sidebar:popover-open)) .icon-open {
 			display: none;
 		}
-		:global(body[data-mobile-menu-expanded]) .icon-close {
+		:global(body:has(#starlight__sidebar:popover-open)) .icon-close {
 			display: block;
 		}
 		@media (min-width: 50rem) {
@@ -186,15 +186,35 @@ const { toc } = Astro.locals.starlightRoute;
 				}
 			});
 
-			// Sidebar toggle button: delegates to the hidden starlight-menu-button
+			// Sidebar toggle button: drives Starlight's sidebar popover directly.
+			// preventDefault() keeps the surrounding <summary> from toggling the TOC,
+			// so the popover has to be opened from script rather than popovertarget.
 			const sidebarToggle = this.querySelector('.sidebar-toggle') as HTMLButtonElement;
 			sidebarToggle?.addEventListener('click', (e) => {
 				e.preventDefault();
 				e.stopPropagation();
-				const menuBtn = document.querySelector(
-					'starlight-menu-button button'
-				) as HTMLButtonElement;
-				menuBtn?.click();
+				const pane = document.getElementById('starlight__sidebar');
+				if (!pane?.popover) return;
+				pane.togglePopover();
+				if (!pane.matches(':popover-open')) return;
+				// Starlight makes `.main-frame`, and this button with it, inert while the sidebar is open, so
+				// focus would drop to <body>. Move it into the sidebar, and back here once the sidebar closes.
+				// The page's link in the tree: the docs picker above it marks the current edition's pill `page` too.
+				const here = pane.querySelector<HTMLElement>('sl-sidebar-state-persist a[aria-current="page"]');
+				here?.focus();
+				// A collapsed group or another sidebar tab hides that link, and focus on it fails: take the
+				// sidebar's first link, the docs picker's edition pill, which always shows.
+				if (document.activeElement !== here) pane.querySelector<HTMLElement>('a[href]')?.focus();
+				// The `toggle` event of this opening is still to come, so wait for the closing one.
+				const onToggle = (event: Event) => {
+					if ((event as ToggleEvent).newState !== 'closed') return;
+					pane.removeEventListener('toggle', onToggle);
+					// Focus is lost if it is on <body> or on something no longer shown: a link in the closed
+					// sidebar, or the header's close button, which hides with it.
+					const active = document.activeElement;
+					if (!active || active === document.body || !active.getClientRects().length) sidebarToggle.focus();
+				};
+				pane.addEventListener('toggle', onToggle);
 			});
 		}
 	}
