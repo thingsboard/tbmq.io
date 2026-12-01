@@ -129,7 +129,7 @@ so the throughput, in + out, is twice the publish rate.
 
 | Measurement | Result |
 |---|---|
-| Startup to healthy (2 CPUs, 2 GB, empty store) | About 8.5 s, on amd64 and arm64 |
+| Startup until the health endpoint reports `UP` (2 CPUs, 2 GB, empty store) | About 8.5 s, on amd64 and arm64 |
 | Memory at idle, 5 minutes after start | 340–390 MiB on amd64, 430–500 MiB on arm64 |
 | Memory at 15,000 msg/s (in + out) for 60 minutes, 2 GB | Levels off at 870–880 MiB (amd64) |
 | Image size, uncompressed | 277 MB on amd64, 296 MB on arm64 |

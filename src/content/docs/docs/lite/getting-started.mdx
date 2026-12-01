@@ -42,7 +42,8 @@ see <DocLink product={Products.TBMQ_LITE} path="installation#supported-hosts" bo
 
 4. **Set a new password.**
 
-   The broker asks for one right away and signs you in when it is set.
+   The broker asks for one right away and signs you in when it is set. The **Home** page opens with a getting-started
+   dialog that walks the same steps in the UI; close it with **Got it!** to follow this guide.
 
 </Steps>
 
@@ -61,11 +62,13 @@ A new broker has a **WebSocket Default Connection** that points at `ws://localho
 
 1. **Connect.**
 
-   Go to the **WebSocket Client** page and click **Connect**. The status changes to **Connected**.
+   Go to the **WebSocket client** page and click **Connect**. The status changes to **Connected**.
 
 2. **Publish a message.**
 
-   Set **Topic** to `sensors/temperature`, enter `32` as the payload, and click the **Send** icon.
+   Below the **Messages** table, **Topic** is already `sensors/temperature` and the payload is `{"temperature": 25}`,
+   in the **JSON** format. Change `25` to `32` and click the **Send** icon. In the **JSON** format the icon stays
+   disabled for a bare value such as `32`; to send one, set **Format** to **String** first.
 
 3. **Check the result.**
 
@@ -84,11 +87,12 @@ of your own for your clients:
 
 1. **Open the credentials page.**
 
-   Go to **Authentication** → **Credentials**, click **+** and choose **Add client credentials**.
+   Go to **Authentication** → **Credentials**, click **+ Add client credentials** and choose **Add client
+   credentials** from its menu.
 
 2. **Name the credentials.**
 
-   For example, `Getting Started Credentials`.
+   Set **Name**, for example `Getting Started Credentials`, and click **Next: Authentication and authorization**.
 
 3. **Set a username and password.**
 
@@ -97,7 +101,8 @@ of your own for your clients:
 
 4. **Save.**
 
-   Click **Add**. The **Check connectivity** dialog opens with ready-made `mosquitto` commands for these credentials.
+   Click **Add**. A dialog, **Client credentials created. Let's check connectivity!**, opens with ready-made
+   `mosquitto` commands for these credentials.
 
 </Steps>
 
@@ -109,8 +114,8 @@ of your own for your clients:
 ## Publish and subscribe from the command line
 
 The examples use the <a href="https://mosquitto.org/" target="_blank" rel="noopener noreferrer">Mosquitto</a> clients.
-Without them on this machine, use the **Docker** tab of the **Check connectivity** dialog: it runs the same clients
-from the `thingsboard/mosquitto-clients` image.
+Without them on this machine, use the **Docker** tab of that connectivity dialog: it runs the same clients from the
+`thingsboard/mosquitto-clients` image.
 
 <Steps>
 

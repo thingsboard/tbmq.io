@@ -113,7 +113,7 @@ card.
 ### With the REST API
 
 `GET /api/system/backup` streams the same archive. It needs a system administrator's token. One backup runs at a time;
-a second request while one runs is refused. The example uses `curl` and `jq`:
+a second request while one runs is refused with `409`. The example uses `curl` and `jq`:
 
 <Code code={restBackup} lang="bash" />
 
@@ -169,6 +169,8 @@ It protects against a failed upgrade, not against a damaged disk: the shared fil
 List the checkpoints:
 
 <Code code={listCheckpointsCmd} lang="bash" />
+
+Until the first upgrade takes one, there is no `/data/backups`, and `ls` reports `No such file or directory`.
 
 To go back to one, replace the store with a copy of it. The checkpoint itself stays untouched:
 
