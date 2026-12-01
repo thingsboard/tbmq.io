@@ -17,7 +17,7 @@ The full upstream ThingsBoard site (all products/editions) is available as an ad
 ## Commands
 
 ```bash
-# Install dependencies (requires pnpm)
+# Install dependencies (requires pnpm; supported Node.js versions are `devEngines.runtime` in package.json)
 pnpm install
 
 # Development
@@ -270,7 +270,7 @@ Per-page OG cards (1200×630 PNG) are generated at build time by Satori + Resvg.
 
 **Files:**
 - `src/pages/open-graph/_shared/Card.tsx` — dispatcher; `DocsCard.tsx` (docs pages) and `LogoCard.tsx` (blog, marketing, collection indexes)
-- `src/pages/open-graph/_shared/{Slab,StackedLogo,Background}.tsx` + `colors.ts` — shared slab, TBMQ lockup, backdrop, single `tbmq` gradient
+- `src/pages/open-graph/_shared/{Slab,StackedLogo,Background,SpacedLabel}.tsx` + `colors.ts` — shared slab, TBMQ lockup, backdrop, letter-spaced label line, single `tbmq` gradient
 - `src/pages/open-graph/_assets/icons.ts` — `TBMQ_LOGO_WHITE`, cropped into mark + wordmark by `StackedLogo`
 - `src/pages/open-graph/_shared/page-data.ts` — resolves every page to card props (title, eyebrow, section)
 - `src/pages/open-graph/_shared/marketing-meta.ts` — `PREFIX_RULES` (slab word per URL prefix) + per-page overrides
