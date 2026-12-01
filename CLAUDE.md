@@ -18,7 +18,7 @@ The full upstream ThingsBoard site (all products/editions) is available as an ad
 
 ```bash
 # Install dependencies (requires pnpm; supported Node.js versions are `devEngines.runtime` in package.json)
-pnpm install
+pnpm install                 # refuses a package version published in the last 3 days (`minimumReleaseAge` in pnpm-workspace.yaml)
 
 # Development
 pnpm dev              # Start dev server
