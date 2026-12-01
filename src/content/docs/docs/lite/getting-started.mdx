@@ -9,19 +9,48 @@ sidebar:
     variant: caution
 ---
 
-import { Aside, Code, Steps } from '@astrojs/starlight/components';
+import { Aside, CardGrid, Code, Steps } from '@astrojs/starlight/components';
+import Card from '~/components/Landing/Card.astro';
 import DocLink from '@components/DocLink.astro';
 import { Products } from '~/models/site.models';
 import { LITE_RUN_CMD } from '~/data/lite';
 
+This guide takes a new broker from one Docker command to messages flowing: through the web UI, from the command line,
+and to a client that was offline when they were sent. You need Docker on Linux, or Docker Desktop on macOS or Windows;
+see <DocLink product={Products.TBMQ_LITE} path="installation#supported-hosts" bold={false}>Supported hosts</DocLink>.
+
 ## Start TBMQ Lite
 
-<Code code={LITE_RUN_CMD} lang="bash" />
+<Steps>
 
-When `docker ps` shows `tbmq-lite` as `healthy`, open **http://localhost:8083** and sign in as
-`sysadmin@thingsboard.org` with the password `sysadmin`. The broker asks for a new password at once. For Compose, a
-bind mount, or a password set at install (do that if port `8083` is reachable by others), see
-<DocLink product={Products.TBMQ_LITE} path="installation">Install with Docker</DocLink>.
+1. **Run the container.**
+
+   <Code code={LITE_RUN_CMD} lang="bash" />
+
+2. **Wait until it is healthy.**
+
+   Run `docker ps`. The broker is ready when the `tbmq-lite` container shows `healthy`.
+
+3. **Sign in.**
+
+   Open **http://localhost:8083** and sign in as the system administrator:
+
+   | Field    | Value                      |
+   | -------- | -------------------------- |
+   | Username | `sysadmin@thingsboard.org` |
+   | Password | `sysadmin`                 |
+
+4. **Set a new password.**
+
+   The broker asks for one right away and signs you in when it is set.
+
+</Steps>
+
+<Aside type="caution">
+  On a machine others can reach, set the administrator password when you start the broker instead, see
+  <DocLink product={Products.TBMQ_LITE} path="installation#first-sign-in" bold={false}>First sign-in</DocLink>. The
+  install guide also covers Docker Compose and bind mounts.
+</Aside>
 
 ## Publish and subscribe from the web UI
 
@@ -63,8 +92,8 @@ of your own for your clients:
 
 3. **Set a username and password.**
 
-   This guide assumes `username` and `password`. Leave the authorization rules as they are: the publish and the
-   subscribe pattern both default to `.*`, which permits any topic.
+   This guide uses `username` and `password`. Leave the authorization rules as they are: the publish and the subscribe
+   pattern both default to `.*`, which permits any topic.
 
 4. **Save.**
 
@@ -72,24 +101,45 @@ of your own for your clients:
 
 </Steps>
 
-TBMQ Lite has one client type, **DEVICE**, so the form has no client type field. Every client that connects with these
-credentials is a DEVICE client.
+<Aside type="note">
+  TBMQ Lite has one client type, **DEVICE**, so the form has no client type field. Every client that connects with
+  these credentials is a DEVICE client.
+</Aside>
 
 ## Publish and subscribe from the command line
 
 The examples use the <a href="https://mosquitto.org/" target="_blank" rel="noopener noreferrer">Mosquitto</a> clients.
 Without them on this machine, use the **Docker** tab of the **Check connectivity** dialog: it runs the same clients
-from the `thingsboard/mosquitto-clients` image. Run each command in its own terminal, the subscriber first.
+from the `thingsboard/mosquitto-clients` image.
 
-```bash
-mosquitto_sub -d -h localhost -p 1883 -t sensors/temperature -q 1 -u username -P password
-```
+<Steps>
 
-```bash
-mosquitto_pub -d -h localhost -p 1883 -t sensors/temperature -m 32 -q 1 -u username -P password
-```
+1. **Subscribe.**
 
-The subscriber prints `32`. While it is connected, open the **Sessions** page to see its session.
+   In one terminal:
+
+   ```bash
+   mosquitto_sub -d -h localhost -p 1883 -t sensors/temperature -q 1 -u username -P password
+   ```
+
+2. **Publish.**
+
+   In a second terminal:
+
+   ```bash
+   mosquitto_pub -d -h localhost -p 1883 -t sensors/temperature -m 32 -q 1 -u username -P password
+   ```
+
+3. **Check the result.**
+
+   The subscriber prints `32`. While it is connected, open the **Sessions** page to see its session.
+
+</Steps>
+
+<Aside type="tip">
+  If a client cannot connect, open **Authentication** → **Unauthorized clients**: the broker records each refused
+  connection with its reason.
+</Aside>
 
 ## Keep messages for an offline client
 
@@ -121,18 +171,28 @@ the broker.
 
 </Steps>
 
-Each persistent client keeps at most 10,000 messages by default; see
-<DocLink product={Products.TBMQ_LITE} path="guarantees-and-limits">Guarantees and limits</DocLink>.
-
-<Aside type="tip">
-  If a client cannot connect, open **Authentication** → **Unauthorized clients**: the broker records each refused
-  connection with its reason.
-</Aside>
+Each persistent client keeps at most 10,000 messages by default.
 
 ## Next steps
 
-- <DocLink product={Products.TBMQ_LITE} path="installation/config">Configuration</DocLink>: the settings that matter for
-  TBMQ Lite, and its metrics.
-- <DocLink product={Products.TBMQ_LITE} path="installation/backup-and-restore">Backup and restore</DocLink>.
-- <DocLink product={Products.TBMQ} path="user-guide">User guide</DocLink>: TBMQ's features and UI pages. Pages about
-  APPLICATION clients, integrations and clusters do not apply to TBMQ Lite.
+<CardGrid>
+  <Card title="Know its limits" icon="tabler:shield-check" headingLevel={3}>
+    When a publish is acknowledged, what a crash or a power cut can lose, and the measured throughput. See
+    <DocLink product={Products.TBMQ_LITE} path="guarantees-and-limits" bold={false}>Guarantees and limits</DocLink>.
+  </Card>
+
+  <Card title="Tune the broker" icon="tabler:adjustments-horizontal" headingLevel={3}>
+    The store, memory, listeners and TLS, health checks and metrics. See
+    <DocLink product={Products.TBMQ_LITE} path="installation/config" bold={false}>Configuration</DocLink>.
+  </Card>
+
+  <Card title="Keep a backup" icon="tabler:database-export" headingLevel={3}>
+    Back up from the UI, the REST API or the command line, and restore a backup or a pre-upgrade checkpoint. See
+    <DocLink product={Products.TBMQ_LITE} path="installation/backup-and-restore" bold={false}>Backup and restore</DocLink>.
+  </Card>
+
+  <Card title="Explore the features" icon="tabler:book" headingLevel={3}>
+    Shared subscriptions, retained messages, last will, sessions and the UI pages. APPLICATION clients, integrations
+    and clusters do not apply to TBMQ Lite. See <DocLink product={Products.TBMQ} path="user-guide" bold={false}>User guide</DocLink>.
+  </Card>
+</CardGrid>
