@@ -34,31 +34,32 @@
     "diagrams:arch": "node ./scripts/diagrams/build.mjs"
   },
   "devDependencies": {
-    "@actions/core": "^1.11.1",
-    "@eslint/js": "^9.39.4",
-    "@iconify-json/simple-icons": "^1.2.80",
+    "@actions/core": "^3.0.1",
+    "@eslint/js": "^10.0.1",
+    "@iconify-json/simple-icons": "^1.2.102",
     "@iconify-json/tabler": "^1.2.45",
     "@resvg/resvg-js": "^2.6.2",
-    "@types/node": "^24.12.2",
-    "@typescript-eslint/parser": "^8.59.1",
+    "@types/node": "^26.6.6",
+    "@typescript-eslint/parser": "^8.72.2",
     "astro": "7.4.12",
+    "astro-eslint-parser": "^3.2.0",
     "astro-icon": "^1.2.0",
     "dedent-js": "^1.0.1",
-    "domhandler": "^5.0.3",
-    "eslint": "^9.39.4",
-    "eslint-plugin-astro": "^1.7.0",
+    "domhandler": "^6.0.1",
+    "eslint": "^10.14.0",
+    "eslint-plugin-astro": "^3.2.1",
     "fast-glob": "^3.3.3",
     "github-slugger": "^2.0.0",
-    "globals": "^16.5.0",
-    "htmlparser2": "^10.1.0",
+    "globals": "^17.14.0",
+    "htmlparser2": "^12.0.0",
     "kleur": "^4.1.5",
-    "prettier": "^3.8.3",
-    "prettier-plugin-astro": "^0.14.1",
+    "prettier": "^3.9.10",
+    "prettier-plugin-astro": "^1.1.2",
     "sass": "^1.108.2",
-    "satori": "^0.26.0",
+    "satori": "^0.33.5",
     "satteri": "^0.11.7",
     "typescript": "6.0.3",
-    "typescript-eslint": "^8.59.1",
+    "typescript-eslint": "^8.72.2",
     "vite-plugin-svgo": "^2.0.0"
   },
   "dependencies": {
@@ -74,15 +75,12 @@
     "satori-html": "^0.3.2",
     "sharp": "^0.35.5"
   },
-  "packageManager": "pnpm@10.33.0",
-  "pnpm": {
-    "peerDependencyRules": {
-      "ignoreMissing": [
-        "@types/react",
-        "react",
-        "react-dom",
-        "vite"
-      ]
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "^22.23.4 || ^24.22.1",
+      "onFail": "error"
     }
-  }
+  },
+  "packageManager": "pnpm@11.27.0"
 }
