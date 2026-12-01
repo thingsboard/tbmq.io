@@ -9,7 +9,7 @@ const guarantees = [
 		icon: 'tabler:checks',
 		// Not "acknowledged means stored", as for clustered TBMQ: Lite stores only what a persistent session needs.
 		title: 'When a publish is acknowledged',
-		text: 'A QoS 1 or 2 publish is acknowledged once it is handed to every online subscriber without a persistent session and written to the write-ahead log for each one with a session.',
+		text: 'A QoS 1 or 2 publish is acknowledged once it is handed to online subscribers without a persistent session and the write-ahead log holds a copy for each subscriber with one.',
 	},
 	{
 		icon: 'tabler:refresh-alert',
