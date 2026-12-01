@@ -1,0 +1,243 @@
+---
+import SectionHeader from '@components/Landing/SectionHeader.astro';
+import ProductTile from '@components/ProductTile.astro';
+import { Icon } from 'astro-icon/components';
+
+// A cut of the table on docs/lite/lite-vs-tbmq, shortened for the product page; the measured figures are in `LiteGuarantees`.
+// The docs page names this file: a change to a row both show goes in both.
+const rows: { label: string; lite: string; tbmq: string }[] = [
+	{
+		label: 'Deployment',
+		lite: 'One container',
+		tbmq: 'Kafka, PostgreSQL and Valkey beside one or more broker nodes',
+	},
+	{
+		label: 'Scaling and failover',
+		lite: 'One node; several containers are independent brokers',
+		tbmq: 'Horizontal scaling and failover across nodes',
+	},
+	{ label: 'Client types', lite: 'DEVICE', tbmq: 'DEVICE and APPLICATION' },
+	{ label: 'Integrations', lite: 'None', tbmq: 'HTTP, MQTT, Kafka' },
+	{
+		label: 'Throughput',
+		lite: 'Thousands of msg/s',
+		tbmq: 'Millions of msg/s',
+	},
+	{ label: 'License', lite: 'Apache 2.0', tbmq: 'Apache 2.0 (Community Edition)' },
+];
+
+// The cards of `Product/TrafficPatterns`, without the diagrams.
+const picks: { name: string; tile: 'tbmq-lite' | 'tbmq'; text: string }[] = [
+	{
+		name: 'TBMQ Lite',
+		tile: 'tbmq-lite',
+		text: 'One machine carries the load, the clients are devices, and you want one thing to run and back up.',
+	},
+	{
+		name: 'A single TBMQ node',
+		tile: 'tbmq',
+		text: 'For APPLICATION clients, integrations, or a backend that must buffer more than a device queue holds while it is offline.',
+	},
+	{
+		name: 'A TBMQ cluster',
+		tile: 'tbmq',
+		text: 'For high availability, or more traffic than one node carries.',
+	},
+];
+---
+
+<section id="lite-compare">
+	<div class="inner">
+		<SectionHeader
+			class="reveal"
+			title="TBMQ Lite vs TBMQ: which broker to run"
+			subtitle="Both are built from the same code. TBMQ Lite is one node; clustered TBMQ adds scale and high availability."
+		/>
+		<div class="table-wrap reveal">
+			<table>
+				<thead>
+					<tr>
+						<td></td>
+						<th scope="col">
+							<span class="product"><ProductTile product="tbmq-lite" size={28} />TBMQ Lite</span>
+						</th>
+						<th scope="col">
+							<span class="product"><ProductTile product="tbmq" size={28} />TBMQ</span>
+						</th>
+					</tr>
+				</thead>
+				<tbody>
+					{
+						rows.map((r) => (
+							<tr>
+								<th scope="row">{r.label}</th>
+								<td>{r.lite}</td>
+								<td>{r.tbmq}</td>
+							</tr>
+						))
+					}
+				</tbody>
+			</table>
+		</div>
+
+		<h3 class="picks-title reveal">Which one to pick</h3>
+		<ul class="picks">
+			{
+				picks.map((p, i) => (
+					<li class="pick reveal" style={`--reveal-delay: ${i * 90}ms`}>
+						<span class="pick-name">
+							<ProductTile product={p.tile} size={28} />
+							{p.name}
+						</span>
+						<p class="pick-text">{p.text}</p>
+					</li>
+				))
+			}
+		</ul>
+
+		<a class="more reveal" href="/docs/lite/lite-vs-tbmq/">
+			Full comparison
+			<Icon name="tabler:arrow-right" class="lite-compare-icon" />
+		</a>
+	</div>
+</section>
+
+<style lang="scss">
+	@use '../../styles/variables' as *;
+
+	#lite-compare {
+		padding: $spacing-20 $spacing-6;
+		background-color: var(--color-bg-surface);
+		scroll-margin-top: var(--header-height);
+	}
+
+	.inner {
+		@include container;
+		max-width: 1200px;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
+
+	.table-wrap {
+		width: 100%;
+		max-width: 1000px;
+		overflow-x: auto;
+		background-color: var(--color-bg-surface);
+		border: 1px solid var(--color-border);
+		border-radius: $radius-xl;
+	}
+
+	table {
+		width: 100%;
+		min-width: 600px;
+		border-collapse: collapse;
+		table-layout: fixed;
+	}
+
+	th,
+	td {
+		padding: $spacing-4 $spacing-5;
+		text-align: left;
+		vertical-align: top;
+		border-bottom: 1px solid var(--color-border);
+		@include text-table-cell;
+		color: var(--color-text);
+	}
+
+	thead th {
+		@include text-table-header;
+		background-color: var(--color-bg-light);
+	}
+
+	thead td {
+		width: 26%;
+		background-color: var(--color-bg-light);
+	}
+
+	tbody th {
+		@include text-s;
+		font-weight: $font-weight-semibold;
+		color: var(--color-text-secondary);
+	}
+
+	tbody tr:last-child th,
+	tbody tr:last-child td {
+		border-bottom: 0;
+	}
+
+	.product {
+		display: inline-flex;
+		align-items: center;
+		gap: $spacing-3;
+	}
+
+	.picks-title {
+		@include subsection-title;
+		color: var(--color-text);
+		text-align: center;
+		margin: 64px 0 32px;
+	}
+
+	.picks {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		width: 100%;
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 32px;
+
+		@include media-up(md) {
+			grid-template-columns: repeat(3, 1fr);
+		}
+	}
+
+	.pick {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+		background: var(--color-bg-surface);
+		border-radius: 16px;
+		padding: 32px;
+		box-shadow: 0 7px 32px 0 rgba(0, 0, 0, 0.08);
+	}
+
+	.pick-name {
+		display: inline-flex;
+		align-items: center;
+		gap: 12px;
+		font-size: 22px;
+		font-weight: $font-weight-semibold;
+		line-height: 1.3;
+		color: $color-text-primary;
+	}
+
+	.pick-text {
+		font-size: 16px;
+		line-height: 1.7;
+		color: $color-text-secondary;
+		margin: 0;
+	}
+
+	.more {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		margin-top: 56px;
+		font-size: 18px;
+		font-weight: $font-weight-medium;
+		color: $color-pe-link;
+		text-decoration: none;
+
+		&:hover {
+			text-decoration: underline;
+		}
+	}
+
+	:global(.lite-compare-icon) {
+		width: 18px;
+		height: 18px;
+		flex-shrink: 0;
+	}
+</style>

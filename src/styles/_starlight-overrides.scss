@@ -19,41 +19,7 @@
 	padding-top: calc(#{$header-height} + var(--promo-h, 0px) + var(--sl-mobile-toc-height, 0px));
 }
 
-// Promo banner hide-on-scroll, pure CSS: scroll collapses --promo-cur over the
-// banner's height, so header/sidebar/TOC lift proportionally. Unsupported
-// browsers keep --promo-cur = --promo-h → banner stays pinned (graceful).
-@keyframes promo-collapse {
-	from {
-		--promo-cur: var(--promo-h, 0px);
-	}
-	to {
-		--promo-cur: 0px;
-	}
-}
-@keyframes promo-vanish {
-	0%,
-	99% {
-		visibility: visible;
-	}
-	to {
-		visibility: hidden; // drop the off-screen banner from tab order
-	}
-}
-@supports (animation-timeline: scroll()) {
-	:root {
-		// `--promo-anim` lets a banner-less page (the campaign's own target page,
-		// which sets --promo-h:0) switch the collapse OFF — otherwise the range
-		// `0 0px` is degenerate and leaves --promo-cur indeterminate (stale band).
-		animation: var(--promo-anim, promo-collapse) linear both;
-		animation-timeline: scroll(root);
-		animation-range: 0 var(--promo-h, 0px);
-	}
-	#promo-banner {
-		animation: promo-vanish linear both;
-		animation-timeline: scroll(root);
-		animation-range: 0 var(--promo-h, 0px);
-	}
-}
+// The promo banner's hide-on-scroll lives in `PromoBanner.astro`, which marketing pages load too.
 
 // Bump Starlight's content padding from 1.5rem → 2rem at the same breakpoint
 // where Starlight switches to its desktop layout (>= 72rem). The 1.5rem
@@ -94,8 +60,8 @@ body.has-fullscreen-drawer .main-pane {
 // jump wider when it opens. Reserve the scrollbar gutter (same technique as
 // the search modal) so nothing shifts. Targets both the root and body since
 // either can be the propagated viewport scroller.
-html:has(body[data-mobile-menu-expanded]),
-body[data-mobile-menu-expanded] {
+html:has(#starlight__sidebar:popover-open),
+body:has(#starlight__sidebar:popover-open) {
 	scrollbar-gutter: stable;
 }
 

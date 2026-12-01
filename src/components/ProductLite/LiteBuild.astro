@@ -1,0 +1,141 @@
+---
+import SectionHeader from '@components/Landing/SectionHeader.astro';
+import { Icon } from 'astro-icon/components';
+import LiteArchitectureDiagram from './LiteArchitectureDiagram.astro';
+
+// The look of `Product/ArchitecturePillars`. Stated on docs/lite/installation and docs/lite/installation/config.
+const pillars = [
+	{
+		icon: 'tabler:box',
+		title: 'One process',
+		text: 'The embedded store replaces Kafka, PostgreSQL and Valkey. There is nothing else to deploy, size or keep running.',
+	},
+	{
+		icon: 'tabler:database',
+		title: 'One data volume',
+		text: 'The store and the pre-upgrade checkpoints live under /data. Remove the container and the data stays on the volume.',
+	},
+	{
+		icon: 'tabler:refresh',
+		title: 'Upgrade by recreating the container',
+		text: 'Start the new image on the same volume. The broker takes a checkpoint before it upgrades the store.',
+	},
+	{
+		icon: 'tabler:adjustments-horizontal',
+		title: 'Sizes itself to the container',
+		text: "The start script reads the container's CPU and memory limits and sets the JVM to match.",
+	},
+];
+---
+
+<section id="lite-build">
+	<div class="inner">
+		<SectionHeader
+			class="reveal"
+			title="Single-node MQTT broker architecture"
+			subtitle="The broker keeps sessions, message queues, retained messages, credentials and settings in an embedded store."
+		/>
+		<LiteArchitectureDiagram class="reveal" />
+		<div class="pillars">
+			{
+				pillars.map((p, i) => (
+					<div class="pillar reveal" style={`--reveal-delay: ${i * 90}ms`}>
+						<div class="pillar-head">
+							<Icon name={p.icon} class="lite-pillar-icon" />
+							<h3 class="pillar-title">{p.title}</h3>
+						</div>
+						<p class="pillar-text">{p.text}</p>
+					</div>
+				))
+			}
+		</div>
+		<a class="more reveal" href="/docs/lite/installation/">
+			Install with Docker
+			<Icon name="tabler:arrow-right" class="lite-build-link-icon" />
+		</a>
+	</div>
+</section>
+
+<style lang="scss">
+	@use '../../styles/variables' as *;
+
+	#lite-build {
+		padding: $spacing-20 $spacing-6;
+		background-color: var(--color-bg-surface);
+		scroll-margin-top: var(--header-height);
+	}
+
+	.inner {
+		@include container;
+		max-width: 1200px;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
+
+	.pillars {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 40px 48px;
+		width: 100%;
+
+		@include media-up(md) {
+			grid-template-columns: repeat(2, 1fr);
+		}
+	}
+
+	.pillar {
+		border-left: 3px solid $color-pe-dark;
+		padding-left: 24px;
+	}
+
+	.pillar-head {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		margin-bottom: 10px;
+	}
+
+	:global(.lite-pillar-icon) {
+		width: 26px;
+		height: 26px;
+		flex-shrink: 0;
+		color: $color-pe;
+	}
+
+	.pillar-title {
+		font-size: 22px;
+		font-weight: $font-weight-semibold;
+		line-height: 1.3;
+		color: $color-text-primary;
+		margin: 0;
+	}
+
+	.pillar-text {
+		font-size: 16px;
+		line-height: 1.7;
+		color: $color-text-secondary;
+		margin: 0;
+	}
+
+	.more {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		margin-top: 56px;
+		font-size: 18px;
+		font-weight: $font-weight-medium;
+		color: $color-pe-link;
+		text-decoration: none;
+
+		&:hover {
+			text-decoration: underline;
+		}
+	}
+
+	:global(.lite-build-link-icon) {
+		width: 18px;
+		height: 18px;
+		flex-shrink: 0;
+	}
+</style>

@@ -29,6 +29,13 @@
 	display: grid !important;
 }
 
+// Starlight's `print.css` defines this for docs pages only; marketing pages (`BaseLayout`) never load it.
+@media print {
+	.print\:hidden {
+		display: none !important;
+	}
+}
+
 // Responsive display
 @include media-up(md) {
 	.d-md-none {

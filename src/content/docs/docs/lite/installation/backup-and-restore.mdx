@@ -1,0 +1,192 @@
+---
+title: Backup and restore
+description: "Back up TBMQ Lite from the web UI, the REST API or the command line, and restore a backup or a pre-upgrade checkpoint."
+customDocsTitle: TBMQ Lite Backup and Restore | Back Up and Recover the MQTT Broker
+sidebar:
+  label: Backup and restore
+  badge:
+    text: Beta
+    variant: caution
+---
+
+import { Aside, CardGrid, Code, Steps } from '@astrojs/starlight/components';
+import Card from '~/components/Landing/Card.astro';
+import DocLink from '@components/DocLink.astro';
+import { Products } from '~/models/site.models';
+import { LITE_CONTAINER, LITE_VOLUME, liteImage, liteRunCmd } from '~/data/lite';
+
+{/* The container, the volume and the image come from `src/data/lite.ts`, as in the install guide. Backups are named
+    by date and time, so a new one never replaces the last. */}
+
+export const restBackup = `TOKEN=$(curl -s -X POST http://localhost:8083/api/auth/login \\
+  -H 'Content-Type: application/json' \\
+  -d '{"username":"sysadmin@thingsboard.org","password":"<password>"}' | jq -r .token)
+curl -f -o "tbmq-lite-backup-$(date +%F-%H%M%S).tar.gz" \\
+  -H "X-Authorization: Bearer $TOKEN" \\
+  http://localhost:8083/api/system/backup`;
+
+export const cliBackup = `docker stop ${LITE_CONTAINER}
+docker run --name tbmq-lite-backup -v ${LITE_VOLUME}:/data \\
+  --entrypoint java ${liteImage()} \\
+  -Djava.library.path=/usr/share/tbmq-lite/native --enable-native-access=ALL-UNNAMED \\
+  -cp /usr/share/tbmq-lite/app/tbmq-lite.jar \\
+  org.thingsboard.mqtt.broker.dao.rocksdb.backup.StoreBackupCommand \\
+  --store-path /data/db --out /tmp/tbmq-lite-backup.tar.gz
+docker cp tbmq-lite-backup:/tmp/tbmq-lite-backup.tar.gz "tbmq-lite-backup-$(date +%F-%H%M%S).tar.gz"
+docker rm tbmq-lite-backup
+docker start ${LITE_CONTAINER}`;
+
+export const stopCmd = `docker stop ${LITE_CONTAINER}`;
+
+export const restoreCmd = `BACKUP=tbmq-lite-backup-<date-time>.tar.gz
+docker create --name tbmq-lite-restore --user 0:0 -v ${LITE_VOLUME}:/data \\
+  --entrypoint bash ${liteImage()} -c 'set -e
+    rm -rf /data/restore && mkdir /data/restore
+    tar -xzf /tmp/backup.tar.gz -C /data/restore db
+    rm -rf /data/db && mv /data/restore/db /data/db && rmdir /data/restore'
+docker cp "$BACKUP" tbmq-lite-restore:/tmp/backup.tar.gz
+docker start -a tbmq-lite-restore
+docker rm tbmq-lite-restore`;
+
+export const startCmd = `docker start ${LITE_CONTAINER}`;
+
+export const logsCmd = `docker logs ${LITE_CONTAINER}`;
+
+export const listCheckpointsCmd = `docker run --rm -v ${LITE_VOLUME}:/data --entrypoint ls \\
+  ${liteImage()} -l /data/backups`;
+
+export const restoreCheckpointCmd = `docker stop ${LITE_CONTAINER}
+docker run --rm -v ${LITE_VOLUME}:/data -e CHECKPOINT=<checkpoint name> \\
+  --entrypoint bash ${liteImage()} -c 'set -e
+    rm -rf /data/db.restore
+    cp -a "/data/backups/$CHECKPOINT" /data/db.restore
+    rm -rf /data/db && mv /data/db.restore /data/db'`;
+
+export const startOldCmd = `docker rm ${LITE_CONTAINER}
+${liteRunCmd({ tag: '<old version>' })}`;
+
+TBMQ Lite keeps all its data in the store under `/data/db`: sessions and their queues, retained messages, credentials,
+providers, users, settings and statistics. A backup is a consistent copy of that store in one `.tar.gz` archive. The
+broker does not back itself up: schedule backups and keep them off the host.
+
+<CardGrid>
+  <Card title="From the web UI" icon="tabler:download" headingLevel={3}>
+    While the broker runs, in one click. See [From the UI](#from-the-ui).
+  </Card>
+
+  <Card title="With the REST API" icon="tabler:api" headingLevel={3}>
+    While the broker runs, from a script or a scheduled job. See [With the REST API](#with-the-rest-api).
+  </Card>
+
+  <Card title="From the command line" icon="tabler:terminal-2" headingLevel={3}>
+    With the broker stopped, in a helper container. See [Back up a stopped broker](#back-up-a-stopped-broker).
+  </Card>
+
+  <Card title="Pre-upgrade checkpoint" icon="tabler:history" headingLevel={3}>
+    Taken by the broker before an upgrade changes the store. See
+    [Restore a pre-upgrade checkpoint](#restore-a-pre-upgrade-checkpoint).
+  </Card>
+</CardGrid>
+
+<Aside type="caution">
+  Don't copy the files of `/data` (`cp`, `tar`, `rsync`, `docker cp`) while the broker runs: the store keeps writing,
+  merging and deleting files during the copy, so the copy mixes files from different moments and may not open. Use one
+  of the methods below. A copy of a stopped broker's `/data`, or a snapshot of the whole volume taken at one instant
+  (LVM, ZFS, Btrfs, a cloud disk snapshot), also works.
+</Aside>
+
+A backup holds the BCrypt hashes of the client and user passwords and the broker's token signing key. Store it like
+a secret.
+
+The commands on this page use the container and the volume of the install guide, both named `tbmq-lite`; the Compose
+file names them the same. If the broker keeps its data in a bind mount, put the host directory in place of `tbmq-lite`
+in `-v tbmq-lite:/data`.
+
+
+## Back up a running broker
+
+### From the UI
+
+Sign in as the system administrator, go to **Settings** → **General**, and click **Download backup** on the **Backup**
+card.
+
+### With the REST API
+
+`GET /api/system/backup` streams the same archive. It needs a system administrator's token. One backup runs at a time;
+a second request while one runs is refused with `409`. The example uses `curl` and `jq`:
+
+<Code code={restBackup} lang="bash" />
+
+## Back up a stopped broker
+
+The backup command opens the store itself, so it runs only while the broker is stopped. With the broker running it
+exits with code 2 and leaves the stored data as it is, but its attempt rotates the store's log: the broker goes on
+logging to `/data/db/LOG.old.<timestamp>`, and a new `/data/db/LOG` is started. On a stopped broker it writes the
+same archive as the REST API:
+
+<Code code={cliBackup} lang="bash" />
+
+The command runs in a helper container, writes the archive inside it, and `docker cp` copies it to the current
+directory, named by the date and time. Exit code 0 means the archive is written.
+
+## Restore a backup
+
+The archive holds a `db` directory and a `backup-manifest.json` file with the version that wrote it. A backup from
+an older version is upgraded on start; one from a newer version is refused.
+
+<Steps>
+
+1. **Stop the broker.**
+
+   <Code code={stopCmd} lang="bash" />
+
+2. **Replace the store with the archive's `db` directory.**
+
+   Run this in the directory of the backup, with its file name in `BACKUP`. The helper container runs as root so that
+   the restored files keep their owner, uid `799`; it unpacks the archive before it removes the current store:
+
+   <Code code={restoreCmd} lang="bash" />
+
+3. **Start the broker.**
+
+   <Code code={startCmd} lang="bash" />
+
+4. **Check the log.**
+
+   <Code code={logsCmd} lang="bash" />
+
+   The log shows the broker starting on the restored store.
+
+</Steps>
+
+The restored store brings back the passwords and the token signing key of the backup, so sign in with the
+administrator password that was valid when the backup was taken.
+
+## Restore a pre-upgrade checkpoint
+
+Before an upgrade changes the store, the broker takes a checkpoint under `/data/backups`, named
+`pre-upgrade-<from>-<to>`. It is consistent and takes almost no space at first, because it shares files with the store.
+It protects against a failed upgrade, not against a damaged disk: the shared files are the same files.
+
+List the checkpoints:
+
+<Code code={listCheckpointsCmd} lang="bash" />
+
+Until an upgrade takes a checkpoint, the listing is empty (`total 0`), or `ls` reports `No such file or directory`
+when no backup has run yet either.
+
+To go back to one, replace the store with a copy of it. The checkpoint itself stays untouched:
+
+<Code code={restoreCheckpointCmd} lang="bash" />
+
+Then start the broker on the version you want:
+
+- **Upgrade again:** `docker start tbmq-lite`. After an upgrade the container runs the new image, which upgrades the
+  restored store again on start.
+- **Stay on the old version:** recreate the container with the image you upgraded from, with the options the broker
+  was started with:
+
+  <Code code={startOldCmd} lang="bash" />
+
+If the store is damaged, the broker refuses to start, and its log lists the checkpoints under `/data/backups` and
+these restore steps.
