@@ -39,3 +39,15 @@ test('every TBMQ chip opens the Professional guide, except the Community-only on
 		assert.equal(item.note, '(Community Edition)');
 	}
 });
+
+// A Lite chip picks the install guide's tab with `?setup=<id>`; an id the guide does not have opens the first tab.
+test('every Lite chip opens a tab the Lite install guide has', () => {
+	const guide = readFileSync(new URL('../content/docs/docs/lite/installation/index.mdx', import.meta.url), 'utf8');
+	const lite = installSections.find((section) => section.id === 'tbmq-lite');
+	const items = lite!.options!.flatMap((group) => group.items);
+	assert.ok(items.length > 0, 'the hub has Lite chips');
+	for (const item of items) {
+		const setup = new URL(item.href, 'https://tbmq.io').searchParams.get('setup');
+		assert.match(guide, new RegExp(`<TabItem label="${item.label}"[^>]* id="${setup}"`), item.href);
+	}
+});

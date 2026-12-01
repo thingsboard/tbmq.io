@@ -17,7 +17,8 @@ import { Products } from '~/models/site.models';
 import { LITE_CAPACITY, LITE_RUN_CMD, liteComposeFile, liteRunCmd, liteUpgradeCmd } from '~/data/lite';
 
 {/* Every way of starting the broker below is built by `liteRunCmd`, `liteComposeFile` or `liteUpgradeCmd`,
-    so the ports, the volume and the image are the same in all of them. Change those in `src/data/lite.ts`. */}
+    so the ports, the volume and the image are the same in all of them. Change those in `src/data/lite.ts`.
+    `?setup=docker` or `?setup=compose` opens both tab groups on that tab: the installations hub links them. */}
 
 export const runCmd = LITE_RUN_CMD;
 
@@ -60,13 +61,13 @@ limits</DocLink> for how it was measured.
 
 ## Install
 
-<Tabs syncKey="lite-docker">
-<TabItem label="Docker" icon="tabler:brand-docker">
+<Tabs syncKey="lite-docker" urlParam="setup">
+<TabItem label="Docker" icon="tabler:brand-docker" id="docker">
 
 <Code code={runCmd} lang="bash" />
 
 </TabItem>
-<TabItem label="Docker Compose" icon="tabler:stack-2">
+<TabItem label="Docker Compose" icon="tabler:stack-2" id="compose">
 
 <Code code={composeFile} lang="yaml" title="docker-compose.yml" />
 
@@ -122,13 +123,13 @@ policy and may not be `sysadmin`. After you set it, you are signed in.
 To start with a password of your own, set `TBMQ_ADMIN_PASSWORD` on the first start, with your password in place of
 `choose-a-strong-password`, and sign in with it instead of `sysadmin`:
 
-<Tabs syncKey="lite-docker">
-<TabItem label="Docker" icon="tabler:brand-docker">
+<Tabs syncKey="lite-docker" urlParam="setup">
+<TabItem label="Docker" icon="tabler:brand-docker" id="docker">
 
 <Code code={runCmdPassword} lang="bash" />
 
 </TabItem>
-<TabItem label="Docker Compose" icon="tabler:stack-2">
+<TabItem label="Docker Compose" icon="tabler:stack-2" id="compose">
 
 <Code code={composeFilePassword} lang="yaml" title="docker-compose.yml" />
 

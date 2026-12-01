@@ -10,6 +10,12 @@ export interface InstallLink {
 	id?: string;
 }
 
+/** A hosted broker to open. The row is named by the link's host, with `note` under it. */
+export interface TryNowLink extends InstallLink {
+	/** What runs at the host, e.g. "Public TBMQ broker". */
+	note: string;
+}
+
 export interface InstallOption {
 	label: string;
 	note?: string;
@@ -39,7 +45,7 @@ export interface InstallSection {
 	/** Tinted full-width band instead of the plain section background. */
 	band?: boolean;
 	/** One "Try now" row: a hosted broker to open instead of a guide to follow. */
-	tryNow?: InstallLink;
+	tryNow?: TryNowLink;
 	primary?: InstallLink;
 	links: InstallLink[];
 	options?: InstallOptionGroup[];
@@ -57,7 +63,7 @@ export const installSections: InstallSection[] = [
 		description: 'A public TBMQ broker at demo.tbmq.io: connect any MQTT client, or sign up to open the TBMQ UI.',
 		tile: 'tbmq',
 		band: true,
-		tryNow: { label: 'Sign up', href: DEMO_SIGNUP },
+		tryNow: { label: 'Sign up', href: DEMO_SIGNUP, note: 'Public TBMQ broker' },
 		links: [{ label: 'How to connect', href: '/live-demo/' }],
 		aside: {
 			title: 'Private Cloud',
@@ -151,11 +157,16 @@ export const installSections: InstallSection[] = [
 			{
 				title: 'With Docker',
 				items: [
-					{ label: 'Docker', logo: logo('docker-linux-mac.svg'), href: '/docs/lite/installation/#install' },
+					// `setup` picks the tab of the install guide's tab groups, over a choice remembered from an earlier visit.
+					{
+						label: 'Docker',
+						logo: logo('docker-linux-mac.svg'),
+						href: '/docs/lite/installation/?setup=docker#install',
+					},
 					{
 						label: 'Docker Compose',
 						logo: logo('docker-compose.svg'),
-						href: '/docs/lite/installation/#install',
+						href: '/docs/lite/installation/?setup=compose#install',
 					},
 				],
 			},

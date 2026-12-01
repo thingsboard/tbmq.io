@@ -69,12 +69,12 @@ const linkAttrs = ({ href, id }: InstallLink) => ({
 													<Icon name="tabler:world" aria-hidden="true" />
 												</span>
 												<span class="install__region-name">
-													demo.tbmq.io
-													<small>Public TBMQ broker</small>
+													{new URL(tryNow.href).host}
+													<small>{tryNow.note}</small>
 												</span>
 												<span class="install__region-cta">
 													{tryNow.label}
-													<span class="sr-only"> for the TBMQ live demo</span>
+													<span class="sr-only"> — {s.name}</span>
 													<Icon name="tabler:chevron-right" aria-hidden="true" />
 												</span>
 											</a>
