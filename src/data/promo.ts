@@ -21,5 +21,13 @@ export const PROMO_SLIDE: PromoSlide | undefined = {
 	tail: 'zero external dependencies',
 };
 
-/** TBMQ Lite's tag in the menu: `New` while the bar announces it, `Beta` after, until the first release. */
-export const LITE_MENU_TAG = PROMO_SLIDE?.href === '/product/lite/' ? 'New' : 'Beta';
+/**
+ * TBMQ Lite's tag in the menu: `New` while the bar announces it, `Beta` after, until the first release. A function of
+ * the slide, not an expression on `PROMO_SLIDE`: set to `undefined`, the constant narrows to `undefined` in this module,
+ * and `PROMO_SLIDE?.href` would fail the type check on the very edit that ends the campaign.
+ */
+export function liteMenuTag(slide: PromoSlide | undefined): 'New' | 'Beta' {
+	return slide?.href === '/product/lite/' ? 'New' : 'Beta';
+}
+
+export const LITE_MENU_TAG = liteMenuTag(PROMO_SLIDE);

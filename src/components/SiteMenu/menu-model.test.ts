@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { MENU_ENTRIES, MENU_SECTIONS, currentMark, inSection, isHere } from './menu-model.ts';
 import { MENU_SECTION_PROMOS } from '../../data/menu-featured.ts';
-import { PROMO_SLIDE } from '../../data/promo.ts';
+import { LITE_MENU_TAG } from '../../data/promo.ts';
 
 const section = (id: string) => MENU_SECTIONS.find((s) => s.sub.id === id)!.sub;
 const hrefs = (id: string) => section(id).groups.flatMap((g) => g.items.map((i) => i.href));
@@ -21,7 +21,7 @@ test('the menu row, in order', () => {
 
 // `New` while the banner announces TBMQ Lite; `Beta` again after it, until the first release.
 test('Products and Docs list both products, Lite tagged by the banner', () => {
-	const liteTag = PROMO_SLIDE?.href === '/product/lite/' ? 'New' : 'Beta';
+	const liteTag = LITE_MENU_TAG;
 	assert.deepEqual(hrefs('nav-products'), ['/product/', '/product/lite/']);
 	assert.deepEqual(hrefs('nav-docs'), ['/docs/pe/', '/docs/lite/']);
 	for (const id of ['nav-products', 'nav-docs']) {
