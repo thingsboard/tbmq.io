@@ -1,8 +1,8 @@
 ---
 // Sets `data-header-over-hero` while `#hero`, or a dark section right after it, is under the header, and
 // puts the hero's color in `--tb-hero-ground` on the header (on the root it would restyle the whole page).
-// Without scroll-driven animations the promo banner stays, so the watched line also moves down by the
-// header's `top`.
+// The watched line is the header's bottom edge with the promo banner collapsed: the banner leaves on scroll in every
+// browser (`PromoBanner`), long before the hero's edge reaches the header.
 ---
 
 <script is:inline>
@@ -30,14 +30,12 @@
 			const heroColor = darkBackgroundColor(hero);
 			if (heroColor) header.style.setProperty('--tb-hero-ground', heroColor);
 
-			const bannerSlidesAway = CSS.supports('animation-timeline: scroll()');
 			const underHeader = new Set();
 			let observer = null;
 			function observe() {
 				if (observer) observer.disconnect();
 				underHeader.clear();
-				const headerBottom =
-					header.offsetHeight + (bannerSlidesAway ? 0 : parseFloat(getComputedStyle(header).top) || 0);
+				const headerBottom = header.offsetHeight;
 				observer = new IntersectionObserver(
 					function (entries) {
 						for (const entry of entries) {

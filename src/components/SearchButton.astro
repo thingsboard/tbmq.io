@@ -109,16 +109,26 @@ import SearchConsentNotice from './SearchConsentNotice.astro';
 			};
 
 			modal.addEventListener('submit', showLoader, true);
-			modal.addEventListener('click', (e) => {
-				if ((e.target as HTMLElement).closest('.gsc-search-button')) showLoader();
-			}, true);
-			modal.addEventListener('keydown', (e) => {
-				if ((e.target as HTMLElement).classList.contains('gsc-input') && e.key === 'Enter') showLoader();
-			}, true);
+			modal.addEventListener(
+				'click',
+				(e) => {
+					if ((e.target as HTMLElement).closest('.gsc-search-button')) showLoader();
+				},
+				true
+			);
+			modal.addEventListener(
+				'keydown',
+				(e) => {
+					if ((e.target as HTMLElement).classList.contains('gsc-input') && e.key === 'Enter') showLoader();
+				},
+				true
+			);
 			new MutationObserver((mutations) => {
 				for (const m of mutations) {
-					if ((m.target as Element).classList?.contains('gsc-results') ||
-						(m.target as Element).closest?.('.gsc-results')) {
+					if (
+						(m.target as Element).classList?.contains('gsc-results') ||
+						(m.target as Element).closest?.('.gsc-results')
+					) {
 						hideLoader();
 						break;
 					}
@@ -238,11 +248,25 @@ import SearchConsentNotice from './SearchConsentNotice.astro';
 			else loadCse();
 		});
 
-		// Esc to close — no-op when modal isn't built yet. Not while a modal <dialog> (cookie preferences,
-		// opened from the consent notice) is on top: that Esc closes only the dialog.
-		document.addEventListener('keydown', (e) => {
-			if (e.key === 'Escape' && !document.querySelector('dialog[open]')) close();
-		});
+		// Esc to close, caught in the capture phase: Google's input stops Escape from reaching the document. With
+		// Google's suggestions open, the first Escape closes them and the next one the dialog. Cancelled: the menu
+		// sheet's handler runs later, finds search closed, and would close the sheet under it with the same Escape.
+		document.addEventListener(
+			'keydown',
+			(e) => {
+				// Skip an Escape that ends IME input, or one meant for a <dialog> (cookie preferences) over the search.
+				if (e.key !== 'Escape' || e.isComposing || !isOpen()) return;
+				if (document.querySelector('dialog[open]')) return;
+				// Not `offsetParent`: the dropdown is fixed while the dialog is open, and a fixed element has none.
+				const suggestions = document.querySelector<HTMLElement>('.gssb_c');
+				const suggestionsShown =
+					!!suggestions && getComputedStyle(suggestions).display !== 'none' && suggestions.getClientRects().length > 0;
+				if (suggestionsShown) return;
+				e.preventDefault();
+				close();
+			},
+			{ capture: true }
+		);
 
 		// Not a `<dialog>`, so nothing makes the page behind it inert: keep Tab inside the box. Over the
 		// mobile menu sheet focus that left would be sent back to the Menu button, under the overlay. The
@@ -390,18 +414,26 @@ import SearchConsentNotice from './SearchConsentNotice.astro';
 		padding: 1.25rem 1.25rem 1rem;
 		scrollbar-width: thin;
 		scrollbar-color: transparent transparent;
-		&:hover { scrollbar-color: rgba(0,0,0,0.2) transparent; }
+		&:hover {
+			scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
+		}
 	}
 	[data-theme='dark'] .tb-search-box {
 		background: #1e1e2e;
-		&:hover { scrollbar-color: rgba(255,255,255,0.2) transparent; }
+		&:hover {
+			scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+		}
 	}
 	/* Google CSE autocomplete dropdown — rendered at body root, needs high z-index */
-	.gssb_c { z-index: 50000 !important; }
+	.gssb_c {
+		z-index: 50000 !important;
+	}
 	/* Inside modal only: pin to viewport so it sits above the overlay.
 	   On regular pages, leave Google's default `position: absolute` alone so
 	   the dropdown tracks the input when the page scrolls. */
-	html.tb-search-open .gssb_c { position: fixed !important; }
+	html.tb-search-open .gssb_c {
+		position: fixed !important;
+	}
 
 	/* Dark-theme the CSE autocomplete dropdown. It's rendered at body root
 	   (not inside .doc-search-widget or .tb-search-box) so we scope on the
@@ -457,10 +489,22 @@ import SearchConsentNotice from './SearchConsentNotice.astro';
 		animation: tb-progress 1.4s ease-in-out infinite;
 	}
 	@keyframes tb-progress {
-		0%   { transform: scaleX(0); transform-origin: left; }
-		45%  { transform: scaleX(1); transform-origin: left; }
-		55%  { transform: scaleX(1); transform-origin: right; }
-		100% { transform: scaleX(0); transform-origin: right; }
+		0% {
+			transform: scaleX(0);
+			transform-origin: left;
+		}
+		45% {
+			transform: scaleX(1);
+			transform-origin: left;
+		}
+		55% {
+			transform: scaleX(1);
+			transform-origin: right;
+		}
+		100% {
+			transform: scaleX(0);
+			transform-origin: right;
+		}
 	}
 
 	/* Google CSE overrides */
@@ -469,8 +513,10 @@ import SearchConsentNotice from './SearchConsentNotice.astro';
 		border: none !important;
 		padding: 0 !important;
 	}
-	.tb-search-box .gsc-input-box { border-radius: 6px !important; }
-	.tb-search-box 	.gsc-webResult.gsc-result {
+	.tb-search-box .gsc-input-box {
+		border-radius: 6px !important;
+	}
+	.tb-search-box .gsc-webResult.gsc-result {
 		border-radius: 6px !important;
 		padding: 8px !important;
 		transition: background 0.15s ease !important;
@@ -515,7 +561,9 @@ import SearchConsentNotice from './SearchConsentNotice.astro';
 	[data-theme='dark'] .tb-search-box .gsc-result a.gs-title:visited b {
 		color: hsl(224, 70%, 75%) !important;
 	}
-	.tb-search-box .gsc-result .gs-title a:hover { text-decoration: none !important; }
+	.tb-search-box .gsc-result .gs-title a:hover {
+		text-decoration: none !important;
+	}
 	.tb-search-box .gsc-table-result {
 		display: block !important;
 		width: 100% !important;
@@ -556,5 +604,7 @@ import SearchConsentNotice from './SearchConsentNotice.astro';
 		color: var(--sl-color-text-accent) !important;
 		text-decoration: none;
 	}
-	.tb-search-box .tb-more-link:hover { text-decoration: underline !important; }
+	.tb-search-box .tb-more-link:hover {
+		text-decoration: underline !important;
+	}
 </style>

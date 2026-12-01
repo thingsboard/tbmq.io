@@ -495,4 +495,25 @@ const showSearch = headerConfig.search && !isDocsSearchPage;
 			display: flex;
 		}
 	}
+
+	// Print: `position: fixed` makes Chrome and Firefox repeat the bar on every sheet. `static` returns it to the
+	// flow, where it prints once as a masthead; its buttons and menu carry `print:hidden`. From upstream's header.
+	@media print {
+		header.header {
+			position: static;
+			height: auto;
+
+			// `!important` because the rules for the header over a hero are more specific, and would print it
+			// without its border or on the hero's dark background.
+			border-bottom: 1px solid #d7d9e0 !important;
+			background: none !important;
+			box-shadow: none !important;
+
+			// The logo is a mask filled with a background color, which browsers leave out of print by default.
+			// `content` makes it a replaced element (with no `::before`), which always prints.
+			.logo {
+				content: url(../../assets/images/landings/tbmq-logo.svg);
+			}
+		}
+	}
 </style>
