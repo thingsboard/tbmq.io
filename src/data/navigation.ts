@@ -6,6 +6,7 @@
 // loads this chain under `node --test`, which resolves no tsconfig paths.
 import { learnNavTopics, topicHref } from './mqttLearn.ts';
 import { BADGE_TILE, type MenuBadgeKey } from './product-badges.ts';
+import { LITE_MENU_TAG } from './promo.ts';
 
 export interface NavItem {
 	label: string;
@@ -85,7 +86,7 @@ const productsSubmenu: SubMenu = {
 					heading: 'TBMQ Lite',
 					description: 'Self-contained MQTT broker',
 					badge: 'tbmq-lite',
-					tag: 'New',
+					tag: LITE_MENU_TAG,
 				},
 			],
 		},
@@ -146,7 +147,7 @@ const docsSubmenu: SubMenu = {
 					heading: 'TBMQ Lite',
 					description: 'Self-contained MQTT broker',
 					badge: 'tbmq-lite',
-					tag: 'New',
+					tag: LITE_MENU_TAG,
 				},
 			],
 		},

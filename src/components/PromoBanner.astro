@@ -1,22 +1,15 @@
 ---
 import { Icon } from 'astro-icon/components';
+import { PROMO_SLIDE } from '~/data/promo';
 
 // The site-wide announcement bar, taken from thingsboard.io's `PromoBanner` (2026-11-09) with its rotation of
 // several slides cut to one, its link kept in the tab, and its scroll collapse moved in here: marketing pages on
 // this site are not Starlight pages and never load `_starlight-overrides.scss`, where upstream keeps it.
 //
-// It is hidden on the pages it points at and their docs. No-break spaces (U+00A0) keep names on one line where a
-// phone wraps the message; `tail` is the last words, held to the chevron so a wrapped message never leaves it alone.
-// Remove the slide when the campaign ends: with no slide the bar and its reserved band are gone.
-const SLIDE: { href: string; hideUnder: string[]; lead: string; tail: string } | undefined = {
-	href: '/product/lite/',
-	hideUnder: ['/product/lite/', '/docs/lite/'],
-	lead: '<strong>TBMQ\u00a0Lite</strong> (beta): a self-contained MQTT broker with ',
-	tail: 'zero\u00a0external\u00a0dependencies',
-};
-
+// The slide is `PROMO_SLIDE` (`data/promo.ts`), which the menu's tag for TBMQ Lite also follows. It is hidden on the
+// pages it points at and their docs. With no slide the bar and its reserved band are gone.
 const path = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
-const slide = SLIDE && !SLIDE.hideUnder.some((prefix) => path.startsWith(prefix)) ? SLIDE : undefined;
+const slide = PROMO_SLIDE && !PROMO_SLIDE.hideUnder.some((prefix) => path.startsWith(prefix)) ? PROMO_SLIDE : undefined;
 ---
 
 {
@@ -53,6 +46,34 @@ const slide = SLIDE && !SLIDE.hideUnder.some((prefix) => path.startsWith(prefix)
 	!slide && <style is:inline set:html=":root{--promo-h:0px;--promo-anim:none}" />
 }
 
+<script>
+	// Browsers without scroll-driven animations (Firefox, Safari before 26): collapse the band from scroll events.
+	// Pinned, it would hold the header 40px down, and marketing pages place their sticky bars and anchor targets
+	// by the header's height alone.
+	const banner = document.getElementById('promo-banner');
+	if (banner && !CSS.supports('animation-timeline', 'scroll()')) {
+		const root = document.documentElement;
+		let queued = false;
+		const update = () => {
+			queued = false;
+			const y = Math.max(0, window.scrollY);
+			// Left to CSS, so a changed `--promo-h` (the phone band, print) needs no listener.
+			root.style.setProperty('--promo-cur', `max(0px, calc(var(--promo-h) - ${y}px))`);
+			banner.style.visibility = y >= banner.offsetHeight ? 'hidden' : '';
+		};
+		addEventListener(
+			'scroll',
+			() => {
+				if (queued) return;
+				queued = true;
+				requestAnimationFrame(update);
+			},
+			{ passive: true }
+		);
+		update();
+	}
+</script>
+
 <style lang="scss" is:global>
 	@use '../styles/variables' as *;
 
@@ -76,7 +97,7 @@ const slide = SLIDE && !SLIDE.hideUnder.some((prefix) => path.startsWith(prefix)
 	}
 
 	// Scroll collapses `--promo-cur` over the banner's height, so the bar slides away and the header follows it
-	// up. Browsers without scroll-driven animations keep the banner pinned.
+	// up. Browsers without scroll-driven animations get the same from the script above.
 	@keyframes promo-collapse {
 		from {
 			--promo-cur: var(--promo-h, 0px);
