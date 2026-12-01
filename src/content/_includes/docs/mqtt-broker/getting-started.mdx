@@ -232,11 +232,13 @@ and carries one subscription to `sensors/#` with QoS 1 — enough to publish and
 
 1. **Connect.**
 
-   Go to the **WebSocket Client** page and click **Connect**. The connection status changes to **Connected**.
+   Go to the **WebSocket client** page and click **Connect**. The connection status changes to **Connected**.
 
 2. **Publish a message.**
 
-   In the message composer, set **Topic** to `sensors/temperature`, enter `32` as the payload, and click the **Send** icon.
+   In the message composer below the **Messages** table, **Topic** is already `sensors/temperature` and the payload is
+   `{"temperature": 25}`, in the **JSON** format. Change `25` to `32` and click the **Send** icon. In the **JSON** format
+   the icon stays disabled for a bare value such as `32`; to send one, set **Format** to **String** first.
 
 3. **Check the result.**
 
