@@ -112,7 +112,11 @@ All of TBMQ Lite's data is in its store: sessions and their queues, retained mes
 
 To restore, stop the broker, replace the store with the archive's `db` directory and start it again. A backup from an older version is upgraded on start, and one from a newer version is refused. Before an upgrade changes the store, the broker also takes a `pre-upgrade-<from>-<to>` checkpoint, so you can go back if an upgrade fails.
 
-The broker doesn't back itself up: schedule backups and keep them off the host. A backup holds the BCrypt hashes of the client and user passwords, so store it like a secret. Don't copy `/data` of a running broker either: the store keeps changing during the copy, and the copy may not open. See [Backup and restore](/docs/lite/installation/backup-and-restore/).
+- **The broker doesn't back itself up:** schedule backups and keep them off the host.
+- **A backup holds the BCrypt hashes** of the client and user passwords, so store it like a secret.
+- **Don't copy `/data` of a running broker either:** the store keeps changing during the copy, and the copy may not open.
+
+See [Backup and restore](/docs/lite/installation/backup-and-restore/).
 
 ### The web UI you know
 
@@ -137,7 +141,13 @@ X.509 and SCRAM credentials are not exported: move them with the REST API. Sessi
 
 ![TBMQ Lite sustains 15,000 msg/s of QoS 1 traffic in and out on 2 CPUs and 2 GB with an ack p99 of 17 ms, and starts in about 8.5 s](/images/blog/introducing-tbmq-lite-self-contained-mqtt-broker/feature-capacity.webp)
 
-We measured TBMQ Lite on one host, with the store's volume throttled to the baseline of an AWS gp3 volume (3,000 IOPS, 125 MB/s), default settings, and each rate in one 10-minute run. The workload: 10,000 MQTT clients, 9,000 publishers and 1,000 persistent DEVICE subscribers that each receive the topics of 9 publishers, QoS 1 both ways, 402-byte messages. Each publish reaches one subscriber, so the throughput, in + out, is twice the publish rate.
+We measured TBMQ Lite on one host, with the store's volume throttled to the baseline of an AWS gp3 volume (3,000 IOPS, 125 MB/s), default settings, and each rate in one 10-minute run. The workload:
+
+- 10,000 MQTT clients, 9,000 publishers and 1,000 persistent DEVICE subscribers that each receive the topics of 9 publishers
+- QoS 1 both ways
+- 402-byte messages
+
+Each publish reaches one subscriber, so the throughput, in + out, is twice the publish rate.
 
 | Container                 | Highest sustained throughput            | Ack p99 (median / worst 10-s window) |
 | ------------------------- | --------------------------------------- | ------------------------------------ |
