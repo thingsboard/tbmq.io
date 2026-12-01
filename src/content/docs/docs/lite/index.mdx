@@ -19,7 +19,8 @@ hero:
   gridVariant: lines
 ---
 
-import { Aside, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import { Aside, CardGrid } from '@astrojs/starlight/components';
+import IconLinkCard from '@components/IconLinkCard.astro';
 import DocLink from '@components/DocLink.astro';
 import { Products, docsLink } from '~/models/site.models';
 
@@ -30,33 +31,39 @@ import { Products, docsLink } from '~/models/site.models';
 </Aside>
 
 <CardGrid>
-  <LinkCard
+  <IconLinkCard
     title="Getting started"
+    icon="tabler:rocket"
     description="Run the broker, publish and subscribe from the web UI and the command line, and keep messages for an offline client."
     href={docsLink(Products.TBMQ_LITE, 'getting-started')}
   />
-  <LinkCard
+  <IconLinkCard
     title="Guarantees and limits"
+    icon="tabler:shield-check"
     description="When a message is acknowledged, what a crash or a power cut can lose, the DEVICE-only rule and measured throughput."
     href={docsLink(Products.TBMQ_LITE, 'guarantees-and-limits')}
   />
-  <LinkCard
+  <IconLinkCard
     title="Lite compared with TBMQ"
+    icon="tabler:git-compare"
     description="How the single-node edition differs from clustered TBMQ, and how to move credentials between them."
     href={docsLink(Products.TBMQ_LITE, 'lite-vs-tbmq')}
   />
-  <LinkCard
+  <IconLinkCard
     title="Install"
+    icon="tabler:brand-docker"
     description="One Docker command or a Compose file: ports, the data volume, the first sign-in, health checks and upgrades."
     href={docsLink(Products.TBMQ_LITE, 'installation')}
   />
-  <LinkCard
+  <IconLinkCard
     title="Configuration"
+    icon="tabler:adjustments-horizontal"
     description="The store, the disk watermark, the message pipeline, memory and JAVA_OPTS, listeners, health checks and metrics."
     href={docsLink(Products.TBMQ_LITE, 'installation/config')}
   />
-  <LinkCard
+  <IconLinkCard
     title="Backup and restore"
+    icon="tabler:database-export"
     description="Back up from the UI, the REST API or the command line, and restore a backup or a pre-upgrade checkpoint."
     href={docsLink(Products.TBMQ_LITE, 'installation/backup-and-restore')}
   />
