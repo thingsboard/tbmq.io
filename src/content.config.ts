@@ -1,6 +1,6 @@
 import { docsLoader, i18nLoader } from '@astrojs/starlight/loaders';
 import { docsSchema, i18nSchema } from '@astrojs/starlight/schema';
-import { defineCollection } from 'astro:content';
+import { defineCollection, type SchemaContext } from 'astro:content';
 import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
 import { Products } from './models/site.models';
@@ -36,18 +36,19 @@ export const baseSchema = z.object({
 		.optional(),
 });
 
-export const blogSchema = z.object({
-	title: z.string(),
-	description: z.string(),
-	date: z.coerce.date(),
-	updatedDate: z.coerce.date().optional(),
-	author: z.enum(BLOG_AUTHOR_SLUGS),
-	categories: z.array(z.enum(BLOG_CATEGORIES)).nonempty(),
-	featuredImage: z.string(),
-	featuredImageAlt: z.string().default(''),
-	draft: z.boolean().default(false),
-	excludeFromCarousel: z.boolean().default(false),
-});
+export const blogSchema = ({ image }: SchemaContext) =>
+	z.object({
+		title: z.string(),
+		description: z.string(),
+		date: z.coerce.date(),
+		updatedDate: z.coerce.date().optional(),
+		author: z.enum(BLOG_AUTHOR_SLUGS),
+		categories: z.array(z.enum(BLOG_CATEGORIES)).nonempty(),
+		featuredImage: image(),
+		featuredImageAlt: z.string().default(''),
+		draft: z.boolean().default(false),
+		excludeFromCarousel: z.boolean().default(false),
+	});
 
 export const docsCollectionSchema = baseSchema;
 
