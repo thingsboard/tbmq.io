@@ -1,6 +1,7 @@
 ---
 title: Configuration
 description: "The TBMQ Lite settings that matter: the store, the disk watermark, the message pipeline, memory and JAVA_OPTS, listeners, health checks and metrics."
+customDocsTitle: TBMQ Lite Configuration | Environment Variables Reference
 sidebar:
   label: Configuration
   badge:
@@ -9,26 +10,68 @@ sidebar:
 wrapTableCode: true
 ---
 
-import { Aside, Code } from '@astrojs/starlight/components';
+import { Aside, CardGrid, Code } from '@astrojs/starlight/components';
+import Card from '~/components/Landing/Card.astro';
+import Tabs from '@components/Tabs.astro';
+import TabItem from '@components/TabItem.astro';
 import DocLink from '@components/DocLink.astro';
 import { Products } from '~/models/site.models';
-import { liteRunCmd } from '~/data/lite';
+import { liteComposeFile, liteRunCmd } from '~/data/lite';
 
-{/* Built by `liteRunCmd`, like the commands of the install guide: change the ports, the volume or the
-    image in `src/data/lite.ts`. */}
+{/* Built by `liteRunCmd` and `liteComposeFile`, like the commands of the install guide: change the ports, the
+    volume or the image in `src/data/lite.ts`. */}
 
 export const runWithEnv = liteRunCmd({ env: ['STORE_WAL_SYNC=always', "TBMQ_METRICS_TOKEN='a-long-random-token'"] });
+
+export const composeWithEnv = liteComposeFile({ STORE_WAL_SYNC: 'always', TBMQ_METRICS_TOKEN: 'a-long-random-token' });
 
 export const runWithLogback = liteRunCmd({ mounts: ['"$PWD/logback.xml:/config/logback.xml:ro"'] });
 
 TBMQ Lite reads its settings from environment variables. Set them with `-e NAME=value` on `docker run`, or under
 `environment:` in Compose, and recreate the container to apply a change (the data stays on the volume):
 
+<Tabs syncKey="lite-docker">
+<TabItem label="Docker" icon="tabler:brand-docker">
+
 <Code code={runWithEnv} lang="bash" />
 
+</TabItem>
+<TabItem label="Docker Compose" icon="tabler:stack-2">
+
+<Code code={composeWithEnv} lang="yaml" title="docker-compose.yml" />
+
+Apply a change with `docker compose up -d`.
+
+</TabItem>
+</Tabs>
+
+<CardGrid>
+  <Card title="Sync every write" icon="tabler:device-floppy" headingLevel={3}>
+    `STORE_WAL_SYNC=always` closes the window a power cut can lose, at a cost in write throughput. See
+    [Store](#store).
+  </Card>
+
+  <Card title="Scrape metrics" icon="tabler:chart-line" headingLevel={3}>
+    Set `TBMQ_METRICS_TOKEN` and send it as a Bearer token. See [Metrics token](#metrics-token).
+  </Card>
+
+  <Card title="Enable TLS" icon="tabler:lock" headingLevel={3}>
+    Turn on the MQTTS and WSS listeners, publish their ports and mount the certificates. See
+    [Listeners](#listeners).
+  </Card>
+
+  <Card title="Size the memory" icon="tabler:cpu" headingLevel={3}>
+    Limit the container with `--memory`, and the start script sizes the JVM to it. See
+    [Memory and JAVA_OPTS](#memory-and-java_opts).
+  </Card>
+</CardGrid>
+
 This page lists the settings that matter for TBMQ Lite. The MQTT, security and rate-limit settings of the
-<DocLink product={Products.TBMQ} path="installation/config">MQTT broker configuration</DocLink> apply too. Settings
-of Kafka, Valkey/Redis, PostgreSQL, APPLICATION clients and integrations do nothing in TBMQ Lite.
+<DocLink product={Products.TBMQ} path="installation/config">MQTT broker configuration</DocLink> apply too.
+
+<Aside type="note">
+  Settings of Kafka, Valkey/Redis, PostgreSQL, APPLICATION clients and integrations do nothing in TBMQ Lite.
+</Aside>
 
 ## Store
 
@@ -81,8 +124,6 @@ write them to the queues of persistent subscribers.
 | `STANDALONE_PIPELINE_RESUME_PERCENT` | `50` | Share the pipeline must fall to before reading resumes. |
 | `STANDALONE_PERSIST_MAX_CONCURRENT_REPLAYS` | `16` | Persistent DEVICE clients that replay their stored messages at the same time after connecting; others wait for a slot. |
 | `STANDALONE_SHUTDOWN_DRAIN_TIMEOUT_MS` | `4000` | Time the shutdown waits, in total, for the publishes in flight. QoS 1 and 2 publishes still queued after it were never acknowledged, so their clients send them again. |
-| `STANDALONE_SERVICE_ID` | `tbmq-lite` | ID of the node. Keep it stable: sessions stored under another ID belong to another node. |
-| `STANDALONE_UNAUTHORIZED_CLIENTS_MAX` | `10000` | Maximum number of unauthorized clients kept; the oldest are removed first. |
 
 ## Memory and JAVA_OPTS
 
@@ -132,12 +173,16 @@ Publish every port you enable or move with `-p`, and mount the certificate files
 `store: ok`, or `store: degraded` with a `reason` while the disk is below the watermark. The overall status stays `UP`
 in that case, so the container stays healthy.
 
-## Release check and signing key
+## Other settings
 
 | Variable | Default | Description |
 |---|---|---|
+| `STANDALONE_SERVICE_ID` | `tbmq-lite` | ID of the node. Keep it stable: sessions stored under another ID belong to another node. |
+| `STANDALONE_UNAUTHORIZED_CLIENTS_MAX` | `10000` | Maximum number of unauthorized clients kept; the oldest are removed first. |
 | `TBMQ_VERSION_CHECK_ENABLED` | `true` | Checks GitHub (`api.github.com`) for the newest TBMQ release every 3 hours. A failed check is retried later and logged at `DEBUG` only, so an offline broker needs no change; set `false` to stop the requests. |
-| `JWT_TOKEN_SIGNING_KEY` | — | Key that signs the UI and REST API tokens. Leave it unset unless you need a key of your own. |
+
+`JWT_TOKEN_SIGNING_KEY` is the key that signs the UI and REST API tokens. Leave it unset unless you need a key of your
+own.
 
 ## Metrics token
 
