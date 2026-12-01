@@ -202,6 +202,7 @@ export function liteProductJsonLd({ name, description }: LiteProductJsonLdOption
 				author: ref(ORGANIZATION_ID),
 				offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
 			},
+			organization(),
 		],
 	};
 }

@@ -235,6 +235,7 @@ test('the TBMQ Lite page presents TBMQ Lite as a free SoftwareApplication under 
 	assert.equal(app['name'], 'TBMQ Lite');
 	assert.equal(app['softwareVersion'], TBMQ_LITE_VER);
 	assert.deepEqual(app['offers'], { '@type': 'Offer', price: '0', priceCurrency: 'USD' });
+	assert.deepEqual(app['author'], { '@id': node(jsonLd, 'Organization')['@id'] });
 	const crumbs = node(jsonLd, 'BreadcrumbList')['itemListElement'] as { item: string }[];
 	assert.deepEqual(
 		crumbs.map((c) => c.item),
