@@ -1,6 +1,7 @@
 ---
 title: Install with Docker
 description: "Install TBMQ Lite with one Docker command or Docker Compose: ports, the data volume, supported hosts, the first sign-in, health checks and upgrades."
+customDocsTitle: Install TBMQ Lite with Docker | One-Command MQTT Broker Setup
 sidebar:
   label: Install
   badge:
@@ -9,6 +10,8 @@ sidebar:
 ---
 
 import { Aside, Code, Steps } from '@astrojs/starlight/components';
+import Tabs from '@components/Tabs.astro';
+import TabItem from '@components/TabItem.astro';
 import DocLink from '@components/DocLink.astro';
 import { Products } from '~/models/site.models';
 import { LITE_CAPACITY, LITE_RUN_CMD, liteComposeFile, liteRunCmd, liteUpgradeCmd } from '~/data/lite';
@@ -26,6 +29,8 @@ ${liteRunCmd({ volume: '/srv/tbmq-lite' })}`;
 
 export const composeFile = liteComposeFile();
 
+export const composeFilePassword = liteComposeFile({ TBMQ_ADMIN_PASSWORD: 'choose-a-strong-password' });
+
 export const upgradeCmd = liteUpgradeCmd('<new version>');
 
 <Aside type="caution" title="Beta">
@@ -42,10 +47,11 @@ database on the volume. It supports **DEVICE** clients only. To see how it diffe
 
 ## Supported hosts
 
-- **Linux with Docker Engine**, on `linux/amd64` and `linux/arm64`. One image serves both architectures.
-- **64-bit Raspberry Pi OS** is supported but not tested in the beta. A 32-bit OS cannot run the image.
-- **Windows and macOS** through Docker Desktop, for development. Use a named volume, as in the commands below.
-  These hosts are not tested in the beta.
+| Host | Architectures | Status |
+|---|---|---|
+| Linux with Docker Engine | `linux/amd64`, `linux/arm64` | Supported. One image serves both architectures. |
+| Raspberry Pi OS, 64-bit | `linux/arm64` | Supported, not tested in the beta. A 32-bit OS cannot run the image. |
+| Windows and macOS with Docker Desktop | `linux/amd64`, `linux/arm64` | For development, not tested in the beta. Use a named volume, as in the commands below. |
 
 The broker is sized for a container with {LITE_CAPACITY.reference.containerInText} of memory, where it sustains
 {LITE_CAPACITY.reference.rateInOut} msg/s of QoS 1 throughput across {LITE_CAPACITY.workload.clients} clients; it also
@@ -54,9 +60,20 @@ limits</DocLink> for how it was measured.
 
 ## Install
 
-Run one command:
+<Tabs syncKey="lite-docker">
+<TabItem label="Docker" icon="tabler:brand-docker">
 
 <Code code={runCmd} lang="bash" />
+
+</TabItem>
+<TabItem label="Docker Compose" icon="tabler:stack-2">
+
+<Code code={composeFile} lang="yaml" title="docker-compose.yml" />
+
+Start it with `docker compose up -d`.
+
+</TabItem>
+</Tabs>
 
 | Port | Purpose |
 |---|---|
@@ -70,28 +87,23 @@ The TLS listeners (MQTTS on `8883`, WSS on `8085`) are off until you enable them
 ### The data volume
 
 Everything the broker keeps lives under `/data`: the store in `/data/db` and the checkpoints taken before an upgrade in
-`/data/backups`. The command above mounts the named volume `tbmq-lite` there, so the data survives when the container
-is removed. Without a volume, removing the container deletes all data.
+`/data/backups`. Both commands above mount the named volume `tbmq-lite` there, so the data survives when the container
+is removed. Without `-v`, Docker keeps `/data` in an unnamed volume that a new container does not reuse: after an
+upgrade or a recreate the broker starts empty.
 
 The broker runs as the non-root user with uid and gid `799`. A named volume needs no preparation. A bind mount must be a
 directory that uid `799` can write, otherwise the broker cannot open its store:
 
 <Code code={runCmdBind} lang="bash" />
 
-### Docker Compose
-
-The same container as a Compose service:
-
-<Code code={composeFile} lang="yaml" title="docker-compose.yml" />
-
-Start it with `docker compose up -d`.
-
 ## First sign-in
 
 Open **http://localhost:8083** (or the host's address) and sign in as the system administrator:
 
-- **Username:** `sysadmin@thingsboard.org`
-- **Password:** `sysadmin`
+| Field    | Value                      |
+| -------- | -------------------------- |
+| Username | `sysadmin@thingsboard.org` |
+| Password | `sysadmin`                 |
 
 The broker does not let this password in: it asks for a new one at once. The new password must meet the password
 policy and may not be `sysadmin`. After you set it, you are signed in.
@@ -101,19 +113,26 @@ policy and may not be `sysadmin`. After you set it, you are signed in.
   account. If the port is reachable by others, set the password at install time instead.
 </Aside>
 
+### Set the password at install
+
 To start with a password of your own, set `TBMQ_ADMIN_PASSWORD` on the first start, with your password in place of
 `choose-a-strong-password`, and sign in with it instead of `sysadmin`:
 
+<Tabs syncKey="lite-docker">
+<TabItem label="Docker" icon="tabler:brand-docker">
+
 <Code code={runCmdPassword} lang="bash" />
 
-With Compose, add the variable to the service in `docker-compose.yml` before the first `docker compose up -d`, and
-write each `$` in the password as `$$`. Compose reads `$` as the start of a variable: `Str0ng$ecret` would set the
-password `Str0ng`.
+</TabItem>
+<TabItem label="Docker Compose" icon="tabler:stack-2">
 
-```yaml
-    environment:
-      TBMQ_ADMIN_PASSWORD: "choose-a-strong-password"
-```
+<Code code={composeFilePassword} lang="yaml" title="docker-compose.yml" />
+
+Set it before the first `docker compose up -d`, and write each `$` in the password as `$$`. Compose reads `$` as
+the start of a variable: `Str0ng$ecret` would set the password `Str0ng`.
+
+</TabItem>
+</Tabs>
 
 - It applies only when the broker creates the system administrator, that is, on the first start with an empty volume.
   Changing or removing the variable later does nothing; change the password in the UI from the account's profile instead.
@@ -128,6 +147,8 @@ After signing in, continue with
 
 ## Logs, health and stopping
 
+### Logs
+
 The broker logs to standard output:
 
 ```bash
@@ -140,11 +161,18 @@ The first line shows what the start script read from the container's limits and 
 TBMQ Lite: memory 2048 MiB, CPUs 2 (cgroup v2), collector G1, max direct memory 204 MiB, jemalloc on
 ```
 
-The image has a Docker health check, so `docker ps` shows the container as `healthy` once the broker is up. It
-requests `/actuator/health` on the HTTP port inside the container and passes when the status is `UP`. It follows
-`HTTP_BIND_PORT`, and `HTTP_BIND_ADDRESS` when that names one address. It needs the default actuator base path. With
-`SSL_ENABLED=true` (HTTPS on the HTTP port) it only checks that the port accepts a connection. To turn it off, run the
-container with `--no-healthcheck`, or set `healthcheck: disable: true` in Compose.
+### Health check
+
+The image has a Docker health check, so `docker ps` shows the container as `healthy` once the broker is up.
+
+- Every 10 seconds it requests `/actuator/health` on the HTTP port inside the container and passes when the status is
+  `UP`.
+- It follows `HTTP_BIND_PORT`, and `HTTP_BIND_ADDRESS` when that names one address. It needs the default actuator base
+  path.
+- With `SSL_ENABLED=true` (HTTPS on the HTTP port) it only checks that the port accepts a connection.
+- To turn it off, run the container with `--no-healthcheck`, or set `healthcheck: disable: true` in Compose.
+
+### Stop and start
 
 Stop and start the broker with `docker stop tbmq-lite` and `docker start tbmq-lite`. Docker's default stop timeout of
 10 seconds covers the broker's shutdown, which waits up to `STANDALONE_SHUTDOWN_DRAIN_TIMEOUT_MS` (4 seconds by
@@ -188,4 +216,8 @@ docker rm -f tbmq-lite
 docker volume rm tbmq-lite
 ```
 
-The second command deletes all broker data.
+<Aside type="caution">
+  The second command deletes all broker data. Download a
+  <DocLink product={Products.TBMQ_LITE} path="installation/backup-and-restore" bold={false}>backup</DocLink> first if
+  you may need it.
+</Aside>
