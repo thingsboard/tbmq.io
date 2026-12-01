@@ -31,7 +31,8 @@
     "update:stars": "node --experimental-transform-types ./scripts/update-github-stars.ts",
     "generate:reading-time": "node ./scripts/mqtt-reading-time.mjs",
     "generate:config": "python3 ./scripts/generate_config_pages.py",
-    "diagrams:arch": "node ./scripts/diagrams/build.mjs"
+    "diagrams:arch": "node ./scripts/diagrams/build.mjs",
+    "optimize:svg": "node ./scripts/optimize-svg.mjs"
   },
   "devDependencies": {
     "@actions/core": "^3.0.1",
@@ -58,6 +59,7 @@
     "sass": "^1.108.2",
     "satori": "^0.33.5",
     "satteri": "^0.11.7",
+    "svgo": "^4.1.0",
     "typescript": "6.0.3",
     "typescript-eslint": "^8.72.2",
     "vite-plugin-svgo": "^2.0.0"

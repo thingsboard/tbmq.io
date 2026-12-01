@@ -38,7 +38,10 @@ pnpm format           # Format with Prettier
 pnpm generate:redirects      # Regenerate public/_redirects + public/redirects.json
 pnpm generate:nav-sprite     # Rebuild public/nav-sprite.svg + its manifest
 pnpm update:stars            # Refresh the GitHub star count in src/data/github-stars.json
+pnpm optimize:svg            # Minify SVGs in place with SVGO (src/assets + public, or the paths given); safe to re-run
 ```
+
+**SVG policy:** when a change adds or replaces `.svg` files under `src/assets/` or `public/`, run `pnpm optimize:svg <those files>` before committing, and before `pnpm generate:nav-sprite` when they are menu icons. The script leaves templates, generated files and animated SVGs untouched.
 
 `generate:nav-sprite` already runs as part of `build` and `build:fast`. Run it by hand after adding or editing an icon in `src/assets/images/landings/nav/` — otherwise `NavIcon` finds no manifest entry and renders nothing (it warns in the dev/build log).
 
