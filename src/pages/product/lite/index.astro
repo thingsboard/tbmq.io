@@ -10,9 +10,9 @@ import ScrollReveal from '@components/ScrollReveal.astro';
 import { Products } from '@models/site.models';
 import { liteProductJsonLd } from '@util/structuredData';
 
-const title = 'TBMQ Lite — Lightweight MQTT Broker in One Container';
+const title = 'TBMQ Lite — Self-Contained MQTT Broker';
 const description =
-	'A lightweight MQTT broker in one Docker container: MQTT 5, persistent sessions, retained messages and a web UI, with no Kafka or PostgreSQL. Public beta.';
+	'A self-contained MQTT broker with zero external dependencies: MQTT 5, persistent sessions, retained messages and a web UI, without Kafka or PostgreSQL. Public beta.';
 const jsonLd = liteProductJsonLd({ name: title, description });
 ---
 
@@ -23,7 +23,7 @@ const jsonLd = liteProductJsonLd({ name: title, description });
 	pageId="product"
 	gitHubPlatform={Products.TBMQ}
 	jsonLd={jsonLd}
-	ogImageAlt="TBMQ Lite, the single-container edition of the TBMQ MQTT broker"
+	ogImageAlt="TBMQ Lite, the self-contained edition of the TBMQ MQTT broker"
 	openContentLinksInNewTab
 >
 	<main>

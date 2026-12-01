@@ -137,7 +137,7 @@ export const installSections: InstallSection[] = [
 	{
 		id: 'tbmq-lite',
 		name: 'TBMQ Lite',
-		label: 'Single container',
+		label: 'Self-contained, one node',
 		tag: 'Beta',
 		description:
 			'One container and one data volume, with no Kafka, PostgreSQL or Valkey beside it. For sites that fit one machine, the edge, labs and laptops.',

@@ -118,7 +118,7 @@ const DOC_PAGES: LinkEntry[] = [
 		path: 'docs/lite',
 		title: 'TBMQ Lite documentation (Beta)',
 		description:
-			'The single-container edition of TBMQ: install with one Docker command, configuration, guarantees and limits, backup and restore.',
+			'The single-node edition of TBMQ: install with one Docker command, configuration, guarantees and limits, backup and restore.',
 	},
 	{
 		path: 'docs/lite/installation',
@@ -147,7 +147,7 @@ const PRODUCT_PAGES: LinkEntry[] = [
 	},
 	{
 		path: '/product/lite/',
-		title: 'TBMQ Lite — single-container MQTT broker (Beta)',
+		title: 'TBMQ Lite — self-contained MQTT broker (Beta)',
 		description:
 			'What TBMQ Lite is, how it is built, what it guarantees, its measured capacity, and how it compares with clustered TBMQ.',
 	},
