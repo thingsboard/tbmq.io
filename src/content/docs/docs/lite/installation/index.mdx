@@ -70,7 +70,11 @@ limits</DocLink> for how it was measured.
 
 <Code code={composeFile} lang="yaml" title="docker-compose.yml" />
 
-Start it with `docker compose up -d`.
+Start it from the directory of `docker-compose.yml`:
+
+```bash
+docker compose up -d
+```
 
 </TabItem>
 </Tabs>
@@ -128,8 +132,12 @@ To start with a password of your own, set `TBMQ_ADMIN_PASSWORD` on the first sta
 
 <Code code={composeFilePassword} lang="yaml" title="docker-compose.yml" />
 
-Set it before the first `docker compose up -d`, and write each `$` in the password as `$$`. Compose reads `$` as
-the start of a variable: `Str0ng$ecret` would set the password `Str0ng`.
+Write each `$` in the password as `$$`. Compose reads `$` as the start of a variable: `Str0ng$ecret` would set the
+password `Str0ng`. Then start it for the first time:
+
+```bash
+docker compose up -d
+```
 
 </TabItem>
 </Tabs>
@@ -196,8 +204,12 @@ Upgrade by recreating the container with the new image and the same volume:
    with: the same `-e` settings and the same `-v` mounts. Without them the new container drops those settings, and a
    broker that kept its data in a bind mount starts on an empty `tbmq-lite` volume instead.
 
-   With Compose, set the new tag in `docker-compose.yml` and run `docker compose up -d` instead: Compose pulls the
-   image and recreates the container on the same volume.
+   With Compose, set the new tag in `docker-compose.yml` and run this instead. Compose pulls the image and recreates
+   the container on the same volume:
+
+   ```bash
+   docker compose up -d
+   ```
 
 3. **Check the log.**
 
