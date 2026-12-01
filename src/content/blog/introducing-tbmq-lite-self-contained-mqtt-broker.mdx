@@ -10,7 +10,10 @@ featuredImageAlt: 'TBMQ Lite surrounded by tiles for the one-command install, MQ
 ---
 import { Code } from '@astrojs/starlight/components';
 import BlogCTA from '~/components/Blog/BlogCTA.astro';
-import { LITE_RUN_CMD } from '~/data/lite';
+import { LITE_RUN_CMD, liteRunCmd } from '~/data/lite';
+
+{/* The same password variant as the install guide's "Set the password at install", built by `liteRunCmd`. */}
+export const runCmdPassword = liteRunCmd({ env: ["TBMQ_ADMIN_PASSWORD='choose-a-strong-password'"] });
 
 TBMQ Lite is now in public beta. It is TBMQ for a single node: a self-contained MQTT broker with an embedded store, so there is no Kafka, PostgreSQL or Valkey to run beside it. It has the same MQTT 3.1, 3.1.1 and 5.0 broker and the same web UI as TBMQ, and it starts with one Docker command. The beta image is `thingsboard/tbmq-lite:2.5.0-beta`, for `linux/amd64` and `linux/arm64`, and the beta covers TBMQ Lite only. Start with the [TBMQ Lite docs](/docs/lite/) or the [product page](/product/lite/).
 
@@ -39,9 +42,13 @@ It is built for production sites that fit one machine, for the edge, and for lab
 
 ![A docker run command starts TBMQ Lite on the tbmq-lite volume, and clients connect on ports 1883, 8084 and 8083](/images/blog/introducing-tbmq-lite-self-contained-mqtt-broker/feature-install.webp)
 
-TBMQ Lite needs Docker and nothing else. One command starts it, with its data in a named volume.
+TBMQ Lite needs Docker and nothing else. One command starts it, with its data in a named volume. Choose the administrator password before the first start: `TBMQ_ADMIN_PASSWORD` applies only to an empty volume, see [Set the password at install](/docs/lite/installation/#set-the-password-at-install).
 
-**On a machine others can reach, choose the administrator password before you run it:** add `-e TBMQ_ADMIN_PASSWORD='choose-a-strong-password'` to the command, as in [Set the password at install](/docs/lite/installation/#set-the-password-at-install). The variable applies only to the first start on an empty volume.
+**On a machine others can reach**, start it with a password of your own in place of `choose-a-strong-password`:
+
+<Code code={runCmdPassword} lang="bash" />
+
+**On your own machine**, start it without one and set the password at the first sign-in:
 
 <Code code={LITE_RUN_CMD} lang="bash" />
 
@@ -58,7 +65,7 @@ The [install guide](/docs/lite/installation/) covers Compose, bind mounts and up
 
 A new TBMQ Lite broker doesn't keep its default administrator password. Signing in as `sysadmin@thingsboard.org` with `sysadmin` leads straight to a password change: the broker doesn't let that password in, and the new one must meet the password policy and can't be `sysadmin`.
 
-Until someone sets the new password, whoever reaches port `8083` first can take the account. On a machine others can reach, set `TBMQ_ADMIN_PASSWORD` on the first start instead. It applies only when the broker creates the administrator, that is, on an empty volume. Administrators you add later on the **Users** page with the default password are asked to change it at their first sign-in, too.
+Until someone sets the new password, whoever reaches port `8083` first can take the account. That is why, on a machine others can reach, the install command above sets `TBMQ_ADMIN_PASSWORD` on the first start. Administrators you add later on the **Users** page with the default password are asked to change it at their first sign-in, too.
 
 Metrics are closed by default as well. Every actuator endpoint except `/actuator/health` and the `/actuator` links page needs a token. Set `TBMQ_METRICS_TOKEN` and send it as `Authorization: Bearer <token>`. Prometheus sends it with `authorization:`:
 
