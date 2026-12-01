@@ -94,6 +94,8 @@ test('the in + out figures are twice the rates in', () => {
 	const { reference, bestEffort } = LITE_CAPACITY;
 	assert.equal(n(reference.rateInOut), 2 * n(reference.rate));
 	assert.equal(n(bestEffort.rateInOut), 2 * n(bestEffort.rate));
+	assert.equal(n(reference.failedRateInOut), 2 * n(reference.failedRate));
+	assert.ok(n(reference.failedRate) > n(reference.rate), 'the failed step is above the sustained rate');
 	assert.equal(reference.rateInOutShort, `${n(reference.rateInOut) / 1000}K`);
 });
 

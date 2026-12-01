@@ -106,7 +106,9 @@ To start with a password of your own, set `TBMQ_ADMIN_PASSWORD` on the first sta
 
 <Code code={runCmdPassword} lang="bash" />
 
-With Compose, add the variable to the service in `docker-compose.yml` before the first `docker compose up -d`:
+With Compose, add the variable to the service in `docker-compose.yml` before the first `docker compose up -d`, and
+write each `$` in the password as `$$`. Compose reads `$` as the start of a variable: `Str0ng$ecret` would set the
+password `Str0ng`.
 
 ```yaml
     environment:

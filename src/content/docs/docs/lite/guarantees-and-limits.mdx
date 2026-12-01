@@ -85,10 +85,11 @@ so the throughput, in + out, is twice the publish rate.
 | {LITE_CAPACITY.bestEffort.container} (best effort) | **{LITE_CAPACITY.bestEffort.rateInOut} msg/s**: {LITE_CAPACITY.bestEffort.rate} in + {LITE_CAPACITY.bestEffort.rate} out | {LITE_CAPACITY.bestEffort.ackP99MedianMs} / {LITE_CAPACITY.bestEffort.ackP99WorstMs} ms |
 
 - "Sustained" means no lost, refused or dropped message, no trimmed or expired queue message, a pipeline that does not
-  grow, and an ack p99 under 100 ms in every 10-second window. At 2 CPUs the next step, 18,000 msg/s (9,000 in), failed
-  on short latency spikes only.
+  grow, and an ack p99 under 100 ms in every 10-second window. At 2 CPUs the next step,
+  {LITE_CAPACITY.reference.failedRateInOut} msg/s ({LITE_CAPACITY.reference.failedRate} in), failed on short latency
+  spikes only.
 - Two other workloads, 20,000 publishers to 10 persistent DEVICE subscribers and 8,000 publishers to 4, sustained
-  {LITE_CAPACITY.reference.rateInOut} msg/s, the only rate run for them, so their limit is at least that.
+  {LITE_CAPACITY.otherWorkloadsRateInOut} msg/s, the only rate run for them, so their limit is at least that.
 
 {/* TODO(beta docs): footprint — startup time to healthy and idle RSS of the 2.5.0-beta image (2 GB container, empty and seeded store), from the Phase 4 footprint report, once measured. */}
 

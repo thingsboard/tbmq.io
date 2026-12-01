@@ -116,7 +116,15 @@ export const LITE_CAPACITY = {
 		/** Ack p99 over the run's 10-second windows: the median window and the worst one. */
 		ackP99MedianMs: 17,
 		ackP99WorstMs: 52,
+		/** The next rate run on this container, which did not hold: msg/s in, and in + out. */
+		failedRate: '9,000',
+		failedRateInOut: '18,000',
 	},
+	/**
+	 * Two more workloads, 20,000 publishers to 10 subscribers and 8,000 to 4, run at this one rate only (msg/s in + out),
+	 * on the reference container. Measured apart from `reference`: re-measuring that does not change this.
+	 */
+	otherWorkloadsRateInOut: '15,000',
 	bestEffort: {
 		container: '1 CPU, 2 GB',
 		/** msg/s in */
