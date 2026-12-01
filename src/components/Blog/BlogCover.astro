@@ -9,7 +9,7 @@ interface Props {
 	src: ImageMetadata;
 	alt: string;
 	sizes: string;
-	/** Widths on top of the default three. */
+	/** Widths on top of the default three. One wider than the file itself is left out. */
 	extraWidths?: number[];
 	/** `high` for the page's LCP image, `low` to hold an image back. */
 	priority?: 'high' | 'low';
@@ -22,8 +22,8 @@ const { src, alt, sizes, extraWidths = [], priority } = Astro.props;
 	src={src}
 	alt={alt}
 	sizes={sizes}
-	width={WIDTHS.at(-1)}
-	widths={[...WIDTHS, ...extraWidths]}
+	width={Math.min(WIDTHS.at(-1)!, src.width)}
+	widths={[...WIDTHS, ...extraWidths].filter((w) => w <= src.width)}
 	priority={priority === 'high'}
 	fetchpriority={priority === 'low' ? 'low' : undefined}
 />

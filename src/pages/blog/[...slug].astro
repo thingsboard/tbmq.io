@@ -2,6 +2,7 @@
 import BlogLayout from '../../layouts/BlogLayout.astro';
 import BlogCover from '@components/Blog/BlogCover.astro';
 import Breadcrumbs from '@components/Breadcrumbs.astro';
+import { getImage } from 'astro:assets';
 import { render, type CollectionEntry } from 'astro:content';
 import { getSortedBlogPosts } from '@data/blog/posts';
 import { getAuthor } from '~/data/blog/authors';
@@ -27,6 +28,9 @@ const postUrl = new URL(`/blog/${post.id}/`, Astro.site).href;
 // Separate percent-encoded form for social share query params.
 const postUrlEncoded = encodeURIComponent(postUrl);
 const shareTitle = encodeURIComponent(post.data.title);
+// The cover as shared on social networks and in structured data: 1200px wide, not the original.
+const shareCover = await getImage({ src: post.data.featuredImage, width: 1200 });
+const shareCoverSize = { width: Number(shareCover.attributes.width), height: Number(shareCover.attributes.height) };
 const allPosts = await getSortedBlogPosts();
 const postCategories = new Set(post.data.categories);
 const relatedPosts = allPosts
@@ -52,7 +56,8 @@ const jsonLd = {
 			mainEntityOfPage: { '@id': `${postUrl}#webpage` },
 			image: {
 				'@type': 'ImageObject',
-				url: new URL(post.data.featuredImage.src, Astro.site).href,
+				url: new URL(shareCover.src, Astro.site).href,
+				...shareCoverSize,
 			},
 			author: author
 				? {
@@ -97,7 +102,8 @@ const jsonLd = {
 <BlogLayout
 	title={post.data.title}
 	description={post.data.description}
-	ogImage={post.data.featuredImage.src}
+	ogImage={shareCover.src}
+	ogImageSize={shareCoverSize}
 	ogType="article"
 	publishedTime={post.data.date.toISOString()}
 	modifiedTime={post.data.updatedDate?.toISOString()}
