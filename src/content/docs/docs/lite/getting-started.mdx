@@ -1,6 +1,7 @@
 ---
 title: Getting started
-description: "Create MQTT credentials in TBMQ Lite, publish and subscribe from the web UI and the command line, and see a persistent session keep messages for an offline client."
+description: "Start TBMQ Lite with one Docker command, then publish and subscribe from the web UI and the command line, and keep messages for an offline client."
+customDocsTitle: Getting Started with TBMQ Lite | Run a Self-Contained MQTT Broker
 sidebar:
   label: Getting started
   badge:
@@ -8,12 +9,41 @@ sidebar:
     variant: caution
 ---
 
-import { Aside, Steps } from '@astrojs/starlight/components';
+import { Aside, Code, Steps } from '@astrojs/starlight/components';
 import DocLink from '@components/DocLink.astro';
 import { Products } from '~/models/site.models';
+import { LITE_RUN_CMD } from '~/data/lite';
 
-This guide assumes a broker started as in <DocLink product={Products.TBMQ_LITE} path="installation">Install TBMQ Lite</DocLink>,
-on `localhost`, and that you have signed in and set the administrator's password.
+## Start TBMQ Lite
+
+<Code code={LITE_RUN_CMD} lang="bash" />
+
+When `docker ps` shows `tbmq-lite` as `healthy`, open **http://localhost:8083** and sign in as
+`sysadmin@thingsboard.org` with the password `sysadmin`. The broker asks for a new password at once. For Compose, a
+bind mount, or a password set at install (do that if port `8083` is reachable by others), see
+<DocLink product={Products.TBMQ_LITE} path="installation">Install with Docker</DocLink>.
+
+## Publish and subscribe from the web UI
+
+A new broker has a **WebSocket Default Connection** that points at `ws://localhost:8084/mqtt` and subscribes to
+`sensors/#` with QoS 1. It needs port `8084` published, as in the command above.
+
+<Steps>
+
+1. **Connect.**
+
+   Go to the **WebSocket Client** page and click **Connect**. The status changes to **Connected**.
+
+2. **Publish a message.**
+
+   Set **Topic** to `sensors/temperature`, enter `32` as the payload, and click the **Send** icon.
+
+3. **Check the result.**
+
+   The message appears twice in the **Messages** table: as **Published**, and as **Received** through the `sensors/#`
+   subscription.
+
+</Steps>
 
 ## Create client credentials
 
@@ -45,32 +75,11 @@ of your own for your clients:
 TBMQ Lite has one client type, **DEVICE**, so the form has no client type field. Every client that connects with these
 credentials is a DEVICE client.
 
-## Publish and subscribe from the web UI
-
-A new broker has a **WebSocket Default Connection** that points at `ws://localhost:8084/mqtt` and subscribes to
-`sensors/#` with QoS 1. It needs port `8084` published, as in the install command.
-
-<Steps>
-
-1. **Connect.**
-
-   Go to the **WebSocket Client** page and click **Connect**. The status changes to **Connected**.
-
-2. **Publish a message.**
-
-   Set **Topic** to `sensors/temperature`, enter `32` as the payload, and click the **Send** icon.
-
-3. **Check the result.**
-
-   The message appears twice in the **Messages** table: as **Published**, and as **Received** through the `sensors/#`
-   subscription.
-
-</Steps>
-
 ## Publish and subscribe from the command line
 
 The examples use the <a href="https://mosquitto.org/" target="_blank" rel="noopener noreferrer">Mosquitto</a> clients.
-Run each command in its own terminal, the subscriber first.
+Without them on this machine, use the **Docker** tab of the **Check connectivity** dialog: it runs the same clients
+from the `thingsboard/mosquitto-clients` image. Run each command in its own terminal, the subscriber first.
 
 ```bash
 mosquitto_sub -d -h localhost -p 1883 -t sensors/temperature -q 1 -u username -P password
