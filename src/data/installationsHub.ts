@@ -155,7 +155,7 @@ export const installSections: InstallSection[] = [
 					{
 						label: 'Docker Compose',
 						logo: logo('docker-compose.svg'),
-						href: '/docs/lite/installation/#docker-compose',
+						href: '/docs/lite/installation/#install',
 					},
 				],
 			},
