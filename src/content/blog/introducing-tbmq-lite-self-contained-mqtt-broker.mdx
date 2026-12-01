@@ -39,7 +39,9 @@ It is built for production sites that fit one machine, for the edge, and for lab
 
 ![A docker run command starts TBMQ Lite on the tbmq-lite volume, and clients connect on ports 1883, 8084 and 8083](/images/blog/introducing-tbmq-lite-self-contained-mqtt-broker/feature-install.webp)
 
-TBMQ Lite needs Docker and nothing else. One command starts it, with its data in a named volume:
+TBMQ Lite needs Docker and nothing else. One command starts it, with its data in a named volume.
+
+**On a machine others can reach, choose the administrator password before you run it:** add `-e TBMQ_ADMIN_PASSWORD='choose-a-strong-password'` to the command, as in [Set the password at install](/docs/lite/installation/#set-the-password-at-install). The variable applies only to the first start on an empty volume.
 
 <Code code={LITE_RUN_CMD} lang="bash" />
 
@@ -117,12 +119,12 @@ TBMQ Lite has one client type, DEVICE, so the client credentials form has no cli
 
 ![TBMQ Lite exports Basic credentials with their password hashes to a CSV file, which clustered TBMQ imports on its credentials page](/images/blog/introducing-tbmq-lite-self-contained-mqtt-broker/feature-credentials-export.webp)
 
-If a deployment outgrows one node, its clients don't need new passwords. TBMQ Lite exports its Basic credentials to CSV with their BCrypt password hashes, for import into clustered TBMQ:
+If a deployment outgrows one node, its clients can keep their passwords. TBMQ Lite exports its Basic credentials to CSV with their BCrypt password hashes, and clustered TBMQ imports the file on its credentials page. The import needs a TBMQ version that reads password hashes: [Moving credentials to TBMQ](/docs/lite/lite-vs-tbmq/#moving-credentials-to-tbmq) names it.
 
 1. In TBMQ Lite, go to **Authentication** → **Credentials**, click the **Export to CSV** icon, leave **Include password hashes** selected and click **Export to CSV**.
 2. In TBMQ, click **+ Add client credentials** on the same page, choose **Import Basic credentials** and select the file.
 
-X.509 and SCRAM credentials are not exported: move them with the REST API. Sessions and stored messages don't move. With the hashes, the file holds secrets, so download it over HTTPS and delete it after use. See [Moving credentials to TBMQ](/docs/lite/lite-vs-tbmq/#moving-credentials-to-tbmq).
+X.509 and SCRAM credentials are not exported: move them with the REST API. Sessions and stored messages don't move. With the hashes, the file holds secrets, so download it over HTTPS and delete it after use.
 
 ## Performance
 
