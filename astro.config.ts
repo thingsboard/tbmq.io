@@ -8,6 +8,7 @@ import { devServerFileWatcher } from './config/integrations/dev-server-file-watc
 import { sitemap } from './config/integrations/sitemap';
 import { satteriBlogExternalLinks } from './config/plugins/satteri-blog-external-links';
 import { satteriBlogImages } from './config/plugins/satteri-blog-images';
+import { satteriBlogTables } from './config/plugins/satteri-blog-tables';
 import { satteriMdxIncludeHeadings } from './config/plugins/satteri-mdx-include-headings';
 import { EDIT_BASE_URL, PROD_ORIGIN } from './src/consts';
 import { prepareOgCache } from './src/pages/open-graph/_shared/og-cache';
@@ -200,7 +201,7 @@ export default defineConfig({
         // built in, and `smartPunctuation` replaces `remark-smartypants` — keep `dashes`
         // off so "--" stays literal in CLI snippets, as it always has.
         processor: satteri({
-            hastPlugins: [...satteriMdxIncludeHeadings(), satteriBlogImages(), satteriBlogExternalLinks()],
+            hastPlugins: [...satteriMdxIncludeHeadings(), satteriBlogImages(), satteriBlogExternalLinks(), satteriBlogTables()],
             features: { smartPunctuation: { dashes: false } },
         }),
     },

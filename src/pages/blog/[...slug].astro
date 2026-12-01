@@ -282,6 +282,27 @@ const jsonLd = {
 <script>
 	import { lockScroll, unlockScroll } from '@util/scroll-lock';
 
+	// A table box is a labelled, keyboard-focusable region only while its table is wider than the box.
+	const tableBoxes = document.querySelectorAll<HTMLElement>('.table-scroll');
+	if (tableBoxes.length) {
+		const syncRegion = (box: HTMLElement) => {
+			if (box.scrollWidth > box.clientWidth) {
+				box.setAttribute('role', 'region');
+				box.setAttribute('aria-label', box.dataset.label ?? 'Table');
+				box.tabIndex = 0;
+			} else {
+				box.removeAttribute('role');
+				box.removeAttribute('aria-label');
+				box.removeAttribute('tabindex');
+			}
+		};
+		const observer = new ResizeObserver((entries) => entries.forEach((e) => syncRegion(e.target as HTMLElement)));
+		tableBoxes.forEach((box) => {
+			syncRegion(box);
+			observer.observe(box);
+		});
+	}
+
 	// TOC links live in both the sticky desktop sidebar and the mobile <details>,
 	// so the same slug can appear twice — setActive() toggles every matching link.
 	const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.toc-link'));
@@ -751,10 +772,15 @@ const jsonLd = {
 			font-weight: $font-weight-semibold;
 		}
 
+		// Added around every table by `satteri-blog-tables`: a wide table scrolls in here.
+		.table-scroll {
+			margin: var(--spacing-6) 0;
+			overflow-x: auto;
+		}
+
 		table {
 			width: 100%;
 			border-collapse: collapse;
-			margin: var(--spacing-6) 0;
 
 			th,
 			td {
