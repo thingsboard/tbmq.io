@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PROD_ORIGIN } from '../consts.ts';
+import { TBMQ_LITE_VER } from '../data/versions.ts';
 import {
 	docsBreadcrumbs,
 	docsJsonLd,
 	homeJsonLd,
+	liteProductJsonLd,
 	marketingJsonLd,
 	pricingJsonLd,
 	type Crumb,
@@ -54,6 +56,7 @@ test('every url in every graph is anchored on the production origin', () => {
 		marketingJsonLd({ path: '/installations/', name: 'Installations', breadcrumb: 'Installations' }),
 		homeJsonLd({ description: 'A description.' }),
 		pricingJsonLd({ name: 'Pricing', description: 'A description.', planCount: 3 }),
+		liteProductJsonLd({ name: 'TBMQ Lite', description: 'A description.' }),
 	];
 	for (const jsonLd of graphs) {
 		const absolute = urls(jsonLd).filter((u) => u.startsWith('http'));
@@ -225,6 +228,21 @@ test('the home page presents TBMQ as a free SoftwareApplication', () => {
 	assert.deepEqual(app['author'], { '@id': node(jsonLd, 'Organization')['@id'] });
 });
 
+test('the TBMQ Lite page presents TBMQ Lite as a free SoftwareApplication under Product', () => {
+	const jsonLd = liteProductJsonLd({ name: 'TBMQ Lite', description: 'One container.' });
+	const app = node(jsonLd, 'SoftwareApplication');
+	assert.equal(app['@id'], `${PROD_ORIGIN}/product/lite/#software`);
+	assert.equal(app['name'], 'TBMQ Lite');
+	assert.equal(app['softwareVersion'], TBMQ_LITE_VER);
+	assert.deepEqual(app['offers'], { '@type': 'Offer', price: '0', priceCurrency: 'USD' });
+	assert.deepEqual(app['author'], { '@id': node(jsonLd, 'Organization')['@id'] });
+	const crumbs = node(jsonLd, 'BreadcrumbList')['itemListElement'] as { item: string }[];
+	assert.deepEqual(
+		crumbs.map((c) => c.item),
+		[`${PROD_ORIGIN}/`, `${PROD_ORIGIN}/product/`, `${PROD_ORIGIN}/product/lite/`]
+	);
+});
+
 // The paid plans are usage-priced; an Offer without a price fails validation, so
 // only the floor is stated and the plans are counted, not listed.
 test('pricing states the free floor and the plan count, and no individual offers', () => {
@@ -239,4 +257,13 @@ test('pricing states the free floor and the plan count, and no individual offers
 	});
 	assert.equal(graph(jsonLd).filter((n) => n['@type'] === 'Offer').length, 0);
 	assert.deepEqual(product['brand'], { '@id': node(jsonLd, 'Organization')['@id'] });
+});
+
+test('Lite docs get their own docs root crumb', () => {
+	const trail = docsBreadcrumbs(
+		'/docs/lite/installation/',
+		new Map([['/docs/lite/installation/', 'Install with Docker']])
+	);
+	assert.deepEqual(trail[1], crumb('TBMQ Lite Docs', `${PROD_ORIGIN}/docs/lite/`));
+	assert.equal(trail.length, 3);
 });

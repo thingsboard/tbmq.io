@@ -19,7 +19,7 @@ import {
 	PROD_ORIGIN,
 	SITE_NAME,
 } from '../consts.ts';
-import { TBMQ_VER } from '../data/versions.ts';
+import { TBMQ_LITE_VER, TBMQ_VER } from '../data/versions.ts';
 import {
 	getLanguageFromURL,
 	getLanguagePrefix,
@@ -160,6 +160,49 @@ export function homeJsonLd({ description }: HomeJsonLdOptions): Record<string, u
 				author: ref(ORGANIZATION_ID),
 				offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', url: absolute('/pricing/') },
 			},
+		],
+	};
+}
+
+export interface LiteProductJsonLdOptions {
+	/** Clean page name (without the ' | TBMQ' title suffix). */
+	name: string;
+	description: string;
+}
+
+/**
+ * The TBMQ Lite product page: the page, its trail under Product, and TBMQ Lite as a free SoftwareApplication of
+ * its own, so search engines read it as a separate product rather than a page about TBMQ.
+ */
+export function liteProductJsonLd({ name, description }: LiteProductJsonLdOptions): Record<string, unknown> {
+	const url = absolute('/product/lite/');
+	return {
+		'@context': 'https://schema.org',
+		'@graph': [
+			webPage(url, name, description),
+			breadcrumbList(url, [
+				{ name: 'Home', item: absolute('/') },
+				{ name: 'Product', item: absolute('/product/') },
+				{ name: 'TBMQ Lite', item: url },
+			]),
+			{
+				'@type': 'SoftwareApplication',
+				'@id': `${url}#software`,
+				name: 'TBMQ Lite',
+				description,
+				url,
+				applicationCategory: 'DeveloperApplication',
+				applicationSubCategory: 'MQTT broker',
+				operatingSystem: 'Linux (Docker); macOS and Windows through Docker Desktop',
+				softwareVersion: TBMQ_LITE_VER,
+				license: 'https://www.apache.org/licenses/LICENSE-2.0',
+				installUrl: absolute('/docs/lite/installation/'),
+				softwareHelp: { '@type': 'CreativeWork', url: absolute('/docs/lite/') },
+				sameAs: GITHUB_REPO_URL,
+				author: ref(ORGANIZATION_ID),
+				offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+			},
+			organization(),
 		],
 	};
 }

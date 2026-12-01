@@ -1,0 +1,109 @@
+---
+/**
+ * Starlight's `LinkCard` with an icon before the title: the same markup, look and whole-card link, which the built-in
+ * card cannot carry an icon for. The icon is framed like the one of `Landing/Card.astro`, blue and red in turn.
+ */
+import Icon from '~/components/starlight/Icon.astro';
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends Omit<HTMLAttributes<'a'>, 'title'> {
+	title: string;
+	description?: string;
+	/** A Starlight icon name or an Iconify one, such as `tabler:rocket`. */
+	icon: string;
+}
+
+const { title, description, icon, ...attributes } = Astro.props;
+---
+
+<div class="icon-link-card">
+	<span class="sl-flex stack">
+		<span class="sl-flex head">
+			<Icon name={icon} size="1.333em" class="lead" />
+			<a {...attributes}><span class="title" set:html={title} /></a>
+		</span>
+		{description && <span class="description" set:html={description} />}
+	</span>
+	<Icon name="right-arrow" size="1.333em" class="arrow rtl:flip" />
+</div>
+
+<style>
+	.icon-link-card {
+		--card-icon-bg: var(--sl-color-blue-low);
+		--card-icon-border: var(--sl-color-blue-high);
+		display: grid;
+		grid-template-columns: 1fr auto;
+		gap: 0.5rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 0.5rem;
+		padding: 1rem;
+		box-shadow: var(--sl-shadow-sm);
+		position: relative;
+	}
+
+	.icon-link-card:nth-child(2n) {
+		--card-icon-bg: var(--sl-color-red-low);
+		--card-icon-border: var(--sl-color-red-high);
+	}
+
+	.head {
+		align-items: center;
+		gap: 0.625rem;
+	}
+
+	/* Sized here: the icon's own size is a layered rule, and a border-box with padding would shrink the glyph. */
+	.lead {
+		flex-shrink: 0;
+		box-sizing: border-box;
+		width: 1.75rem;
+		height: 1.75rem;
+		padding: 0.25rem;
+		border: 1px solid var(--card-icon-border);
+		border-radius: 0.25rem;
+		background-color: var(--card-icon-bg);
+		color: var(--sl-color-white);
+	}
+
+	a {
+		text-decoration: none;
+		line-height: var(--sl-line-height-headings);
+	}
+
+	/* The whole card is the link, as in Starlight's LinkCard. */
+	a::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+	}
+
+	.stack {
+		flex-direction: column;
+		gap: 0.5rem;
+	}
+
+	.title {
+		color: var(--sl-color-white);
+		font-weight: 600;
+		font-size: var(--sl-text-lg);
+	}
+
+	.description {
+		color: var(--sl-color-gray-3);
+		line-height: 1.5;
+	}
+
+	/* Level with the title, which the framed icon makes taller than one line. */
+	.arrow {
+		margin-top: 0.21rem;
+		color: var(--sl-color-gray-3);
+	}
+
+	.icon-link-card:hover {
+		background: var(--sl-color-gray-7, var(--sl-color-gray-6));
+		border-color: var(--sl-color-gray-2);
+	}
+
+	.icon-link-card:hover .arrow {
+		color: var(--sl-color-white);
+	}
+</style>

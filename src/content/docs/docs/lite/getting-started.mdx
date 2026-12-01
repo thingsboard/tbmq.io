@@ -1,0 +1,204 @@
+---
+title: Getting started
+description: "Start TBMQ Lite with one Docker command, then publish and subscribe from the web UI and the command line, and keep messages for an offline client."
+customDocsTitle: Getting Started with TBMQ Lite | Run a Self-Contained MQTT Broker
+sidebar:
+  label: Getting started
+  badge:
+    text: Beta
+    variant: caution
+---
+
+import { Aside, CardGrid, Code, Steps } from '@astrojs/starlight/components';
+import Card from '~/components/Landing/Card.astro';
+import DocLink from '@components/DocLink.astro';
+import { Products } from '~/models/site.models';
+import { LITE_RUN_CMD } from '~/data/lite';
+
+This guide takes a new broker from one Docker command to messages flowing: through the web UI, from the command line,
+and to a client that was offline when they were sent. You need Docker on Linux, or Docker Desktop on macOS or Windows;
+see <DocLink product={Products.TBMQ_LITE} path="installation#supported-hosts" bold={false}>Supported hosts</DocLink>.
+
+## Start TBMQ Lite
+
+<Aside type="caution">
+  On a machine others can reach, set the administrator password with the first start instead of step 4, see
+  <DocLink product={Products.TBMQ_LITE} path="installation#set-the-password-at-install" bold={false}>Set the password at install</DocLink>.
+  It applies only to an empty data volume, so decide before you run the container. The install guide also covers
+  Docker Compose and bind mounts.
+</Aside>
+
+<Steps>
+
+1. **Run the container.**
+
+   <Code code={LITE_RUN_CMD} lang="bash" />
+
+2. **Wait until it is healthy.**
+
+   Run `docker ps`. The broker is ready when the `tbmq-lite` container shows `healthy`.
+
+3. **Sign in.**
+
+   Open **http://localhost:8083** and sign in as the system administrator:
+
+   | Field    | Value                      |
+   | -------- | -------------------------- |
+   | Username | `sysadmin@thingsboard.org` |
+   | Password | `sysadmin`                 |
+
+4. **Set a new password.**
+
+   The broker asks for one right away and signs you in when it is set. The **Home** page opens with a getting-started
+   dialog that walks the same steps in the UI; close it with **Got it!** to follow this guide.
+
+</Steps>
+
+## Publish and subscribe from the web UI
+
+A new broker has a **WebSocket Default Connection** that points at `ws://localhost:8084/mqtt` and subscribes to
+`sensors/#` with QoS 1. It needs port `8084` published, as in the command above.
+
+<Steps>
+
+1. **Connect.**
+
+   Go to the **WebSocket client** page and click **Connect**. The status changes to **Connected**.
+
+2. **Publish a message.**
+
+   Below the **Messages** table, **Topic** is already `sensors/temperature` and the payload is `{"temperature": 25}`,
+   in the **JSON** format. Change `25` to `32` and click the **Send** icon. In the **JSON** format the icon stays
+   disabled for a bare value such as `32`; to send one, set **Format** to **String** first.
+
+3. **Check the result.**
+
+   The message appears twice in the **Messages** table: as **Published**, and as **Received** through the `sensors/#`
+   subscription.
+
+</Steps>
+
+## Create client credentials
+
+A new broker has Basic authentication enabled and one MQTT credential, **TBMQ WebSockets MQTT Credentials**: username
+`tbmq_websockets_username` and no password, used by the web UI's **WebSocket Default Connection**. Create credentials
+of your own for your clients:
+
+<Steps>
+
+1. **Open the credentials page.**
+
+   Go to **Authentication** → **Credentials**, click **+ Add client credentials** and choose **Add client
+   credentials** from its menu.
+
+2. **Name the credentials.**
+
+   Set **Name**, for example `Getting Started Credentials`, and click **Next: Authentication and authorization**.
+
+3. **Set a username and password.**
+
+   This guide uses `username` and `password`. Leave the authorization rules as they are: the publish and the subscribe
+   pattern both default to `.*`, which permits any topic.
+
+4. **Save.**
+
+   Click **Add**. A dialog, **Client credentials created. Let's check connectivity!**, opens with ready-made
+   `mosquitto` commands for these credentials.
+
+</Steps>
+
+<Aside type="note">
+  TBMQ Lite has one client type, **DEVICE**, so the form has no client type field. Every client that connects with
+  these credentials is a DEVICE client.
+</Aside>
+
+## Publish and subscribe from the command line
+
+The examples use the <a href="https://mosquitto.org/" target="_blank" rel="noopener noreferrer">Mosquitto</a> clients.
+Without them on this machine, use the **Docker** tab of that connectivity dialog: it runs the same clients from the
+`thingsboard/mosquitto-clients` image.
+
+<Steps>
+
+1. **Subscribe.**
+
+   In one terminal:
+
+   ```bash
+   mosquitto_sub -d -h localhost -p 1883 -t sensors/temperature -q 1 -u username -P password
+   ```
+
+2. **Publish.**
+
+   In a second terminal:
+
+   ```bash
+   mosquitto_pub -d -h localhost -p 1883 -t sensors/temperature -m 32 -q 1 -u username -P password
+   ```
+
+3. **Check the result.**
+
+   The subscriber prints `32`. While it is connected, open the **Sessions** page to see its session.
+
+</Steps>
+
+<Aside type="tip">
+  If a client cannot connect, open **Authentication** → **Unauthorized clients**: the broker records each refused
+  connection with its reason.
+</Aside>
+
+## Keep messages for an offline client
+
+A client that connects with a persistent session (clean session off, a fixed client ID) gets the QoS 1 and QoS 2
+messages published while it was offline. TBMQ Lite keeps them on the data volume, so they also survive a restart of
+the broker.
+
+<Steps>
+
+1. **Subscribe with a persistent session, then stop.**
+
+   ```bash
+   mosquitto_sub -d -h localhost -p 1883 -t sensors/temperature -q 1 -u username -P password -c -i my-device
+   ```
+
+   Press **Ctrl+C** once the subscription is acknowledged.
+
+2. **Publish while it is offline.**
+
+   ```bash
+   mosquitto_pub -d -h localhost -p 1883 -t sensors/temperature -m 33 -q 1 -u username -P password
+   ```
+
+   Optionally restart the broker now with `docker restart tbmq-lite`.
+
+3. **Reconnect with the same client ID.**
+
+   Run the command of step 1 again. The subscriber receives `33`.
+
+</Steps>
+
+Each persistent client keeps at most 10,000 messages by default.
+
+## Next steps
+
+<CardGrid>
+  <Card title="Know its limits" icon="tabler:shield-check" headingLevel={3}>
+    When a publish is acknowledged, what a crash or a power cut can lose, and the measured throughput. See
+    <DocLink product={Products.TBMQ_LITE} path="guarantees-and-limits" bold={false}>Guarantees and limits</DocLink>.
+  </Card>
+
+  <Card title="Tune the broker" icon="tabler:adjustments-horizontal" headingLevel={3}>
+    The store, memory, listeners and TLS, health checks and metrics. See
+    <DocLink product={Products.TBMQ_LITE} path="installation/config" bold={false}>Configuration</DocLink>.
+  </Card>
+
+  <Card title="Keep a backup" icon="tabler:database-export" headingLevel={3}>
+    Back up from the UI, the REST API or the command line, and restore a backup or a pre-upgrade checkpoint. See
+    <DocLink product={Products.TBMQ_LITE} path="installation/backup-and-restore" bold={false}>Backup and restore</DocLink>.
+  </Card>
+
+  <Card title="Explore the features" icon="tabler:book" headingLevel={3}>
+    Shared subscriptions, retained messages, last will, sessions and the UI pages. APPLICATION clients, integrations
+    and clusters do not apply to TBMQ Lite. See <DocLink product={Products.TBMQ} path="user-guide" bold={false}>User guide</DocLink>.
+  </Card>
+</CardGrid>
