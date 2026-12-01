@@ -48,6 +48,14 @@ test('every Lite chip opens a tab the Lite install guide has', () => {
 	const lite = installSections.find((section) => section.id === 'tbmq-lite');
 	const items = lite!.options!.flatMap((group) => group.items);
 	assert.ok(items.length > 0, 'the hub has Lite chips');
+	// Only the site's own `Tabs` and `TabItem` act on `urlParam` and a tab's `id`; Starlight's ignore both.
+	for (const name of ['Tabs', 'TabItem']) {
+		assert.match(
+			guide,
+			new RegExp(`^import ${name} from '(?:@components|~/components)/${name}\\.astro';?$`, 'm'),
+			name
+		);
+	}
 	for (const item of items) {
 		const url = new URL(item.href, 'https://tbmq.io');
 		const params = [...url.searchParams];
