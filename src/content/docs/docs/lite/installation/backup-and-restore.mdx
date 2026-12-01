@@ -89,8 +89,10 @@ broker does not back itself up: schedule backups and keep them off the host.
 </CardGrid>
 
 <Aside type="caution">
-  Copying `/data` while the broker runs does not give a usable backup: the store's files change underneath the copy.
-  Use one of the methods below, or a filesystem snapshot of the whole volume.
+  Don't copy the files of `/data` (`cp`, `tar`, `rsync`, `docker cp`) while the broker runs: the store keeps writing,
+  merging and deleting files during the copy, so the copy mixes files from different moments and may not open. Use one
+  of the methods below. A copy of a stopped broker's `/data`, or a snapshot of the whole volume taken at one instant
+  (LVM, ZFS, Btrfs, a cloud disk snapshot), also works.
 </Aside>
 
 A backup holds the BCrypt hashes of the client and user passwords and the broker's token signing key. Store it like
