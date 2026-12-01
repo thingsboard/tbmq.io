@@ -738,6 +738,17 @@ const jsonLd = {
 			color: var(--color-text-secondary);
 			margin-bottom: var(--spacing-2);
 			line-height: 1.75;
+			// The reset (`:where(ul, li) { list-style: none }` in _reset.scss) sets the item's own
+			// list-style, which beats the one it would inherit from its list, so items lost their markers.
+			list-style: inherit;
+
+			&::marker {
+				color: var(--color-brand);
+			}
+		}
+
+		ol > li::marker {
+			font-weight: $font-weight-semibold;
 		}
 
 		table {
@@ -755,6 +766,7 @@ const jsonLd = {
 			th {
 				background: var(--color-bg-surface);
 				font-weight: $font-weight-semibold;
+				text-align: left;
 			}
 		}
 
@@ -768,6 +780,18 @@ const jsonLd = {
 			margin: var(--spacing-6) 0;
 			border-radius: var(--radius-md);
 			overflow-x: auto;
+		}
+
+		// Expressive Code keeps its styles in `@layer starlight.components`, and unlayered rules beat
+		// every layer: the reset (`* { margin: 0; padding: 0 }` in _base.scss) zeroed the code's inline
+		// padding, and the `pre` and `figure` rules here pushed the code away from its frame's title bar.
+		// `revert-layer` hands everything inside a code block back to Expressive Code.
+		.expressive-code {
+			margin: var(--spacing-6) 0;
+
+			:where(*) {
+				all: revert-layer;
+			}
 		}
 
 		code:not(pre code) {
