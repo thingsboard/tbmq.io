@@ -5,10 +5,12 @@
  * sizes and the CSS thresholds that keep text at or above 10 px are computed here, so no
  * number is repeated in the component's template or styles.
  *
- * - Horizontal (720 × 540): publishers on the left, the cluster frame with three broker cards
- *   in the middle, subscribers on the right.
- * - Vertical (360 × 436): publishers in a row on top, the cluster frame, subscribers below.
- *   Card titles and the tag are its only text. Used on phones and in panels too small for
+ * - Horizontal (720 × 450): publishers on the left, the cluster frame with three broker cards
+ *   in the middle, subscribers on the right. No empty band above or below: on a short screen
+ *   (a laptop) the panel's height sets the visual's width, and every unit of height it does not
+ *   draw on would push its text under the floor sooner.
+ * - Vertical (360 × 525): publishers in a row on top, the cluster frame, subscribers below,
+ *   with the same captions, labels and status lines. Used on phones and in panels too small for
  *   the horizontal card titles.
  */
 import { TBMQ_LOGO_WHITE } from '../../pages/open-graph/_assets/icons.ts';
@@ -57,7 +59,7 @@ export interface CardInner {
 	mark: { dx: number; size: number };
 	/** Title baseline: `dy` above the status line, `soloDy` when the card shows the title alone. */
 	title: { dx: number; dy: number; soloDy: number };
-	/** The green dot and `BROKER_SUBLABEL`; absent in the vertical variant. */
+	/** The green dot and `BROKER_SUBLABEL`. */
 	status?: { dot: { dx: number; dy: number; r: number }; text: { dx: number; dy: number } };
 }
 
@@ -72,7 +74,7 @@ export interface Variant {
 	peers: string[];
 	/** Publishers first, then subscribers. */
 	clients: Client[];
-	/** None in the vertical variant. */
+	/** "PUBLISHERS" and "SUBSCRIBERS". */
 	captions: { text: string; x: number; y: number }[];
 	/** Publisher lanes first, in client order. */
 	lanes: Lane[];
@@ -171,8 +173,8 @@ function withPace(paths: string[]): Lane[] {
 }
 
 export function horizontalVariant(): Variant {
-	const box = { w: 720, h: 540 };
-	const frame = { x: 190, y: 70, w: 340, h: 400, rx: 22 };
+	const box = { w: 720, h: 450 };
+	const frame = { x: 190, y: 30, w: 340, h: 400, rx: 22 };
 	const cards = stackCards(frame, { h: 88, gap: 30, inset: 40, rx: 14 });
 	const midY = frame.y + frame.h / 2;
 	const r = 24;
@@ -202,7 +204,7 @@ export function horizontalVariant(): Variant {
 		return `M${cardL + 60} ${y0}V${next.y}M${cardR - 60} ${y0}V${next.y}`;
 	});
 
-	const tag = { x: frame.x + 24, y: frame.y - 11, w: 118, h: 22, rx: 11 };
+	const tag = { x: frame.x + 24, y: frame.y - 11, w: 130, h: 22, rx: 11 };
 	const captionY = pubs[0].y - 46;
 
 	return {
@@ -218,7 +220,8 @@ export function horizontalVariant(): Variant {
 			{ text: 'SUBSCRIBERS', x: box.w - sideX, y: captionY },
 		],
 		lanes: withPace([...inLanes, ...outLanes]),
-		text: { title: 18, sub: 12.5, label: 13, caption: 12, tag: 11 },
+		// Captions and the tag at 12.5, with the status line: no secondary text gives way before the others.
+		text: { title: 18, sub: 12.5, label: 13, caption: 12.5, tag: 12.5 },
 		inner: {
 			mark: { dx: 20, size: 34 },
 			title: { dx: 70, dy: -3, soloDy: 6 },
@@ -229,16 +232,23 @@ export function horizontalVariant(): Variant {
 }
 
 export function verticalVariant(): Variant {
-	const frame = { x: 28, y: 104, w: 304, h: 236, rx: 18 };
-	const box = { w: 360, h: frame.y + frame.h + 96 };
-	const cards = stackCards(frame, { h: 56, gap: 16, inset: 32, rx: 12 });
-	const midX = frame.x + frame.w / 2;
 	const r = 20;
+	// Rows, top to bottom: caption, publishers and their labels, the cluster, subscribers and their labels, caption.
+	const labelDy = r + 15;
+	// Publisher lanes leave from under the label, not from the circle, so no lane runs through a label.
+	const laneFromDy = labelDy + 7;
+	const pubY = 54;
+	const frame = { x: 28, y: pubY + laneFromDy + 40, w: 304, h: 252, rx: 18 };
 	const top = frame.y;
 	const bottom = frame.y + frame.h;
+	const subY = bottom + 66;
+	const captions = { top: 16, bottom: subY + labelDy + 24 };
+	const box = { w: 360, h: captions.bottom + 12 };
+	const cards = stackCards(frame, { h: 60, gap: 14, inset: 32, rx: 12 });
+	const midX = frame.x + frame.w / 2;
 
-	const pubs = spread(PUBLISHERS.length, box.w / 2, 80).map((x, i) => ({ ...PUBLISHERS[i], x, y: 40, r }));
-	const subs = spread(SUBSCRIBERS.length, box.w / 2, 90).map((x, i) => ({ ...SUBSCRIBERS[i], x, y: bottom + 66, r }));
+	const pubs = spread(PUBLISHERS.length, box.w / 2, 80).map((x, i) => ({ ...PUBLISHERS[i], x, y: pubY, r }));
+	const subs = spread(SUBSCRIBERS.length, box.w / 2, 90).map((x, i) => ({ ...SUBSCRIBERS[i], x, y: subY, r }));
 
 	// The tag is centred on the frame's top edge, so the copy above it and the cards below share its axis.
 	const tagW = 124;
@@ -252,8 +262,9 @@ export function verticalVariant(): Variant {
 	const pairOff = portClear + portStep / 2;
 	const inPorts = [...spread(2, tag.x - pairOff, portStep), ...spread(2, tag.x + tag.w + pairOff, portStep)];
 	const inLanes = pubs.map((p, i) => {
-		const my = (p.y + r + top) / 2;
-		return `M${p.x} ${p.y + r}C${p.x} ${my} ${inPorts[i]} ${my} ${inPorts[i]} ${top}`;
+		const y0 = p.y + laneFromDy;
+		const my = (y0 + top) / 2;
+		return `M${p.x} ${y0}C${p.x} ${my} ${inPorts[i]} ${my} ${inPorts[i]} ${top}`;
 	});
 	const outPorts = spread(subs.length, midX, 56);
 	const outLanes = subs.map((s, i) => {
@@ -269,11 +280,19 @@ export function verticalVariant(): Variant {
 		cards,
 		peers: [],
 		clients: [...pubs, ...subs],
-		captions: [],
+		captions: [
+			{ text: 'PUBLISHERS', x: box.w / 2, y: captions.top },
+			{ text: 'SUBSCRIBERS', x: box.w / 2, y: captions.bottom },
+		],
 		lanes: withPace([...inLanes, ...outLanes]),
-		// The tag is 12, not the horizontal 11, so it holds the floor down to a 300 px render.
-		text: { title: 18, tag: 12 },
-		inner: { mark: { dx: 16, size: 28 }, title: { dx: 58, dy: 6, soloDy: 6 } },
+		// 11 holds the floor down to a 328 px render (a 368 px wide phone); the tag is 12, down to 300.
+		text: { title: 18, sub: 11, label: 11, caption: 11, tag: 12 },
+		inner: {
+			mark: { dx: 16, size: 28 },
+			title: { dx: 58, dy: -3, soloDy: 6 },
+			status: { dot: { dx: 62, dy: 12, r: 3.5 }, text: { dx: 71, dy: 16 } },
+		},
+		labelDy,
 	};
 }
 
