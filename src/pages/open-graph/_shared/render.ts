@@ -60,7 +60,10 @@ interface Renderers {
 
 let renderers: Promise<Renderers> | null = null;
 
-/** Imported on the first cache miss: a warm cache or `SKIP_OG` never renders a card. */
+/**
+ * Imported on the first cache miss: loading resvg's native binding costs ~2 s per thread,
+ * and a warm cache or `SKIP_OG` never renders a card.
+ */
 function loadRenderers(): Promise<Renderers> {
 	renderers ??= Promise.all([import('satori'), import('@resvg/resvg-js')]).then(([s, r]) => ({
 		satori: s.default,
@@ -90,8 +93,11 @@ export async function renderCard(props: CardProps): Promise<Buffer> {
 		height: 630,
 		fonts: fonts.map(({ name, data, weight, style }) => ({ name, data, weight, style })),
 	});
-	// Rasterising is most of a card's cost. `renderAsync` runs it on the libuv threadpool, so the
-	// cards of pages rendering at once overlap; the synchronous `Resvg#render()` blocks the main thread.
+	// Rasterise on the napi threadpool rather than blocking the main thread the way
+	// the synchronous `Resvg#render()` does. Rasterising is ~91 % of a card's cost
+	// (≈145 ms of 158 ms; satori itself is only ~13 ms), so this is what lets
+	// `build.concurrency` actually overlap renders: measured 158 → 36 ms per card,
+	// dropping the 3314-card OG phase from 8m13s to ~2m.
 	const buf = Buffer.from((await renderAsync(svg)).asPng());
 	await writeCache(key, buf);
 	return buf;

@@ -14,8 +14,8 @@ let cacheReady: Promise<void> | null = null;
 
 /**
  * Make sure the cache folder exists and holds this TEMPLATE_VERSION, emptying it otherwise. The build
- * runs this once before pages render (`prepareOgCacheOnce` in `astro.config.ts`), so a later call
- * finds the version in place and never empties a folder that cards are being written to.
+ * runs this once on the main thread (`prepareOgCacheOnce` in `astro.config.ts`), so render workers
+ * calling it again find the version in place and never empty a folder another worker is writing to.
  */
 export function prepareOgCache(): Promise<void> {
 	cacheReady ??= (async () => {
