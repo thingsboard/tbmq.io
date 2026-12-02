@@ -4,15 +4,10 @@ import DocLink from '@components/DocLink.astro';
 import { Products } from '~/models/site.models';
 import ShowFor from '~/components/ShowFor.astro';
 
-Every option below installs the same broker on top of Kafka, Valkey and PostgreSQL; what differs is where it runs and
-how far it scales. A standalone container is enough to evaluate TBMQ or develop against it; production traffic runs on
-a cluster of broker nodes.
-
-<ShowFor product={props.product} show={[Products.TBMQ]}>
-
-Need one container with no Kafka, Valkey or PostgreSQL beside it? See <DocLink product={Products.TBMQ_LITE} path="installation" bold={false}>TBMQ Lite</DocLink> (Beta), the single-node edition.
-
-</ShowFor>
+Every TBMQ option below installs the same broker on top of Kafka, Valkey and PostgreSQL; what differs is where it runs
+and how far it scales. A standalone container is enough to evaluate TBMQ or develop against it; production traffic runs
+on a cluster of broker nodes. [TBMQ Lite](#tbmq-lite) is the exception: a self-contained single-node broker with zero
+external dependencies.
 
 After the broker is up, the <DocLink product={props.product} path="installation/config" bold={false}>configuration reference</DocLink> lists
 every parameter and its default, and the <DocLink product={props.product} path="installation/upgrade-instructions" bold={false}>upgrade instructions</DocLink> cover
@@ -20,6 +15,7 @@ moving to a newer version.
 
 <InstallSectionNav sections={[
   { id: 'live-demo', label: 'Live demo', icon: 'tabler:device-analytics', text: 'Try it in the browser' },
+  { id: 'tbmq-lite', label: 'TBMQ Lite', icon: 'tabler:box', text: 'Zero external dependencies' },
   { id: 'on-premises', label: 'On-premises', icon: 'tabler:server-2', text: 'Docker or Minikube on your machine' },
   { id: 'cloud', label: 'Cloud', icon: 'tabler:cloud', text: 'Kubernetes scripts on AWS, Azure, GCP' },
   { id: 'helm', label: 'Helm', icon: 'tabler:hexagon-letter-h', text: 'Official chart on any Kubernetes' },
@@ -33,6 +29,26 @@ A public TBMQ broker at demo.tbmq.io. Nothing to install.
   { path: '/live-demo/', title: 'Public instance', icon: '/src/assets/images/installation/tbmq-ce.svg', accent: 'var(--sl-color-green)', badge: 'Free',
     description: 'Connect any MQTT client to demo.tbmq.io, or sign up to explore the TBMQ UI.', chips: ['Hosted', 'No install'] },
 ]} />
+
+## TBMQ Lite
+
+The broker with no Kafka, PostgreSQL or Valkey beside it: one node, one data volume, started with one Docker command.
+For sites that fit one machine, the edge, labs and laptops. In beta.
+
+<ShowFor product={props.product} show={[Products.TBMQ_PE]}>
+
+TBMQ Lite is open source (Apache 2.0) and built from the Community Edition, so it has no Professional Edition features.
+
+</ShowFor>
+
+<InstallOptionGrid product={props.product} items={[
+  { path: '/docs/lite/installation/?setup=docker#install', title: 'Docker', icon: '/src/assets/images/installation/docker-linux-mac.svg', accent: 'var(--sl-color-blue)', badge: 'Beta',
+    description: 'One docker run command starts the broker and its web UI, on Linux or on Docker Desktop for macOS and Windows.', chips: ['1 host', '1 broker node', 'No dependencies'] },
+  { path: '/docs/lite/installation/?setup=compose#install', title: 'Docker Compose', icon: '/src/assets/images/installation/docker-compose.svg', accent: 'var(--sl-color-blue)', badge: 'Beta',
+    description: 'The same broker from a Compose file, for hosts you already manage with Compose.', chips: ['1 host', '1 broker node', 'No dependencies'] },
+]} />
+
+Not sure which one fits? See <DocLink product={Products.TBMQ_LITE} path="lite-vs-tbmq" bold={false}>Lite compared with TBMQ</DocLink>.
 
 ## On-premises
 
@@ -93,6 +109,7 @@ Redis-compatible cache run separately, in the cluster or as managed services.
 
 | Option                | Runs on                        | TBMQ nodes | PostgreSQL, Kafka, Valkey                                     | Good for                          |
 | --------------------- | ------------------------------ | ---------- | ------------------------------------------------------------- | --------------------------------- |
+| TBMQ Lite             | One host                       | 1          | None: an embedded store on one data volume                    | Sites that fit one machine, the edge, labs |
 | Docker standalone     | One host                       | 1          | Containers on the same host                                   | Evaluation and development        |
 | Docker Compose        | One host                       | 2          | Containers on the same host                                   | Trying cluster mode               |
 | Minikube scripts      | Local Kubernetes               | 2          | Pods in the cluster                                           | Trying Kubernetes deployment      |
