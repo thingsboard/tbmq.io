@@ -18,7 +18,8 @@ import { LITE_CAPACITY, LITE_RUN_CMD, liteComposeFile, liteRunCmd, liteUpgradeCm
 
 {/* Every way of starting the broker below is built by `liteRunCmd`, `liteComposeFile` or `liteUpgradeCmd`,
     so the ports, the volume and the image are the same in all of them. Change those in `src/data/lite.ts`.
-    `?setup=docker` or `?setup=compose` opens both tab groups on that tab: the installations hub links them. */}
+    `?setup=docker` or `?setup=compose` opens both tab groups on that tab: the installations hub
+    (`src/data/installationsHub.ts`) and the docs installation index link them. */}
 
 export const runCmd = LITE_RUN_CMD;
 
