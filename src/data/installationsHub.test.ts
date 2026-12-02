@@ -72,3 +72,18 @@ test('every Lite chip opens a tab the Lite install guide has', () => {
 		assert.match(section, new RegExp(`${group}<TabItem label="${item.label}"[^>]* id="${id}"`), item.href);
 	}
 });
+
+// The Lite cards of the docs installation index carry the same `?setup=` links, so they must match the hub's chips,
+// which the test above checks against the guide: a renamed tab id then fails here for the index too.
+test('the docs installation index links the same Lite tabs as the hub', () => {
+	const index = [...readFileSync(INDEX, 'utf8').matchAll(/\{\s*path:\s*'(\/docs\/lite\/installation\/[^']*)'/g)]
+		.map((m) => m[1]!)
+		.sort();
+	const lite = installSections.find((section) => section.id === 'tbmq-lite');
+	const hub = lite!
+		.options!.flatMap((group) => group.items)
+		.map((item) => item.href)
+		.sort();
+	assert.ok(index.length > 0, 'the index has Lite cards');
+	assert.deepEqual(index, hub);
+});

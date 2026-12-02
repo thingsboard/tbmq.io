@@ -76,6 +76,38 @@ export const installSections: InstallSection[] = [
 		},
 	},
 	{
+		id: 'tbmq-lite',
+		name: 'TBMQ Lite',
+		label: 'Self-contained, one node',
+		tag: 'Beta',
+		description:
+			'One container and one data volume, with no Kafka, PostgreSQL or Valkey beside it. For sites that fit one machine, the edge, labs and laptops.',
+		tile: 'tbmq-lite',
+		primary: { label: 'Installation guide', href: '/docs/lite/installation/' },
+		links: [
+			{ label: 'Explore TBMQ Lite', href: '/product/lite/' },
+			{ label: 'Compare with TBMQ', href: '/docs/lite/lite-vs-tbmq/' },
+		],
+		options: [
+			{
+				title: 'With Docker',
+				items: [
+					// `setup` picks the tab of the install guide's tab groups, over a choice remembered from an earlier visit.
+					{
+						label: 'Docker',
+						logo: logo('docker-linux-mac.svg'),
+						href: '/docs/lite/installation/?setup=docker#install',
+					},
+					{
+						label: 'Docker Compose',
+						logo: logo('docker-compose.svg'),
+						href: '/docs/lite/installation/?setup=compose#install',
+					},
+				],
+			},
+		],
+	},
+	{
 		id: 'tbmq',
 		name: 'TBMQ',
 		label: 'Self-managed, one node to a cluster',
@@ -136,38 +168,6 @@ export const installSections: InstallSection[] = [
 						href: `${PE}/cluster/helm-cluster-setup-azure/`,
 					},
 					{ label: 'GCP GKE', logo: logo('gcp-kubernetes.svg'), href: `${PE}/cluster/helm-cluster-setup-gcp/` },
-				],
-			},
-		],
-	},
-	{
-		id: 'tbmq-lite',
-		name: 'TBMQ Lite',
-		label: 'Self-contained, one node',
-		tag: 'Beta',
-		description:
-			'One container and one data volume, with no Kafka, PostgreSQL or Valkey beside it. For sites that fit one machine, the edge, labs and laptops.',
-		tile: 'tbmq-lite',
-		primary: { label: 'Installation guide', href: '/docs/lite/installation/' },
-		links: [
-			{ label: 'Explore TBMQ Lite', href: '/product/lite/' },
-			{ label: 'Compare with TBMQ', href: '/docs/lite/lite-vs-tbmq/' },
-		],
-		options: [
-			{
-				title: 'With Docker',
-				items: [
-					// `setup` picks the tab of the install guide's tab groups, over a choice remembered from an earlier visit.
-					{
-						label: 'Docker',
-						logo: logo('docker-linux-mac.svg'),
-						href: '/docs/lite/installation/?setup=docker#install',
-					},
-					{
-						label: 'Docker Compose',
-						logo: logo('docker-compose.svg'),
-						href: '/docs/lite/installation/?setup=compose#install',
-					},
 				],
 			},
 		],
