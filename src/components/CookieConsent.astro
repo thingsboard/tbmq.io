@@ -179,6 +179,20 @@ import {
 			'show-preferences': showPreferences,
 		};
 
+		// On phones the docs sidebar is a popover, which the browser draws over everything else on the page,
+		// whatever its z-index. While it is open the card becomes a popover too, opened after it, so it stays on top.
+		const sidebar = document.getElementById('starlight__sidebar');
+		if (sidebar && typeof banner.showPopover === 'function') {
+			sidebar.addEventListener('toggle', (e) => {
+				if ((e as ToggleEvent).newState === 'open' && !banner.hidden) {
+					banner.popover = 'manual';
+					banner.showPopover();
+				} else if (banner.popover) {
+					banner.popover = null;
+				}
+			});
+		}
+
 		// Delegated on the document so the footer and in-page buttons reach the dialog too.
 		document.addEventListener('click', (e) => {
 			const trigger = (e.target as Element).closest<HTMLElement>('[data-cc]');
@@ -274,6 +288,16 @@ import {
 
 			&[hidden] {
 				display: none;
+			}
+
+			// As a popover (see the script) the card keeps its corner: undo the browser's centring.
+			&[popover] {
+				inset: auto auto 20px 20px;
+				margin: 0;
+
+				@include media-down(md) {
+					inset: auto 8px 8px;
+				}
 			}
 		}
 

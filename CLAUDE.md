@@ -17,8 +17,8 @@ The full upstream ThingsBoard site (all products/editions) is available as an ad
 ## Commands
 
 ```bash
-# Install dependencies (requires pnpm)
-pnpm install
+# Install dependencies (requires pnpm; supported Node.js versions are `devEngines.runtime` in package.json)
+pnpm install                 # refuses a package version published in the last 3 days (`minimumReleaseAge` in pnpm-workspace.yaml)
 
 # Development
 pnpm dev              # Start dev server
@@ -38,7 +38,10 @@ pnpm format           # Format with Prettier
 pnpm generate:redirects      # Regenerate public/_redirects + public/redirects.json
 pnpm generate:nav-sprite     # Rebuild public/nav-sprite.svg + its manifest
 pnpm update:stars            # Refresh the GitHub star count in src/data/github-stars.json
+pnpm optimize:svg            # Minify SVGs in place with SVGO (src/assets + public, or the paths given); safe to re-run
 ```
+
+**SVG policy:** when a change adds or replaces `.svg` files under `src/assets/` or `public/`, run `pnpm optimize:svg <those files>` before committing, and before `pnpm generate:nav-sprite` when they are menu icons. The script leaves templates, generated files and animated SVGs untouched.
 
 `generate:nav-sprite` already runs as part of `build` and `build:fast`. Run it by hand after adding or editing an icon in `src/assets/images/landings/nav/` — otherwise `NavIcon` finds no manifest entry and renders nothing (it warns in the dev/build log).
 
@@ -200,6 +203,7 @@ Plugin and visitor types come from the `satteri` package (an explicit devDepende
 - `config/plugins/satteri-mdx-include-headings.ts` — extracts headings from `_includes` MDX files and injects them into the page TOC; supports `<ConditionalHeading>` for product-conditional headings
 - `config/plugins/satteri-blog-images.ts` — for `src/content/blog/` only: injects intrinsic `width`/`height` on body `<img>` tags (read via `sharp` from `public/`) and lazy-loads every image after the first
 - `config/plugins/satteri-blog-external-links.ts` — for `src/content/blog/` only: off-site body links get `target="_blank"` + `rel="noopener noreferrer"`; internal links stay same-tab (`BlogCTA` applies the same rule via `src/util/external-href.ts`)
+- `config/plugins/satteri-blog-tables.ts` — for `src/content/blog/` only: wraps each body `<table>` in a `.table-scroll` box so a wide table scrolls in place and keeps its table role
 - `config/plugins/expressive-code-max-lines.mjs` — powers the `maxLines`/`collapsible` code-block meta options
 
 Heading ids and smart punctuation are Sätteri built-ins (they replaced `rehype-slug` and `remark-smartypants`); `smartPunctuation.dashes` stays off so `--` is left alone in CLI snippets.
@@ -229,6 +233,8 @@ Starlight ships compiled files under `dist/` since 0.42 and exports only a few p
 
 - `src/content/docs/` — documentation pages rendered by Starlight (the TBMQ docs tree)
 - `src/pages/` — special routes and TBMQ marketing/landing pages: root `index.astro`, `product/` (product landing, `privacy-policy`, `terms-of-use`), `pricing/`, `installations/`, `company/`, `contact-us` (+ `contact-us-thanks`), `live-demo`, `performance/` (benchmark), `mqtt/` (the MQTT learn hub, ~35 pages), `cookie-policy/`, `blog/`, `open-graph/` (OG generation), `404.astro`, `llms.txt` / `llms-small.txt`
+
+**Blog covers** live in `src/assets/images/blog/<slug>/cover.webp` and a post's `featuredImage` is the relative path to that file (`'../../assets/images/blog/<slug>/cover.webp'`); `Blog/BlogCover.astro` renders them at the sizes each card needs. Images inside a post's body stay in `public/images/blog/<slug>/`.
 
 ### Typography & Design System
 
@@ -270,18 +276,18 @@ Per-page OG cards (1200×630 PNG) are generated at build time by Satori + Resvg.
 
 **Files:**
 - `src/pages/open-graph/_shared/Card.tsx` — dispatcher; `DocsCard.tsx` (docs pages) and `LogoCard.tsx` (blog, marketing, collection indexes)
-- `src/pages/open-graph/_shared/{Slab,StackedLogo,Background}.tsx` + `colors.ts` — shared slab, TBMQ lockup, backdrop, single `tbmq` gradient
+- `src/pages/open-graph/_shared/{Slab,StackedLogo,Background,SpacedLabel}.tsx` + `colors.ts` — shared slab, TBMQ lockup, backdrop, letter-spaced label line, single `tbmq` gradient
 - `src/pages/open-graph/_assets/icons.ts` — `TBMQ_LOGO_WHITE`, cropped into mark + wordmark by `StackedLogo`
 - `src/pages/open-graph/_shared/page-data.ts` — resolves every page to card props (title, eyebrow, section)
 - `src/pages/open-graph/_shared/marketing-meta.ts` — `PREFIX_RULES` (slab word per URL prefix) + per-page overrides
 - `src/pages/open-graph/_shared/product-meta.ts` — `META_BY_PRODUCT` for docs cards
-- `src/pages/open-graph/_shared/render.ts` — Satori → Resvg pipeline + content-hash cache
+- `src/pages/open-graph/_shared/render.ts` — Satori → Resvg pipeline; `og-cache.ts` — content-hash card cache on disk, `TEMPLATE_VERSION`
 - `src/pages/open-graph/{collection}/[…].png.ts` — three static endpoints: **docs, blog, pages**
 - `src/util/ogContext.ts` — `prettifySegment` + `ACRONYMS`, section labels, `MARKETING_ALLOWLIST`
 - `src/util/getOgImageUrl.ts` — pathname → OG PNG URL aggregator
 
 **Key facts:**
-- Cache lives at `node_modules/.og-cache/` (gitignored). Bump `TEMPLATE_VERSION` in `render.ts` to invalidate — required after any change that alters what a card renders.
+- Cache lives at `node_modules/.og-cache/` (gitignored). Bump `TEMPLATE_VERSION` in `og-cache.ts` to invalidate — required after any change that alters what a card renders.
 - `SKIP_OG=true` (used by `pnpm build:fast`) makes `renderCard` return the global fallback instead of running Satori. There is deliberately no "production build with SKIP_OG" guard — it keyed on a Netlify variable that never fires on Cloudflare Pages, and the only scripts that set `SKIP_OG` are local verification builds.
 - Pages outside `MARKETING_ALLOWLIST` (or otherwise unmapped) fall back to the global OG image via `SeoMeta.astro`. Only `/404/` and `/contact-us-thanks/` do so today.
 - Capitalisation of any label derived from a URL segment goes through `prettifySegment` — add to its `ACRONYMS` map rather than hand-casing, or you get "Mqtt".

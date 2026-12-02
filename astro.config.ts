@@ -8,8 +8,10 @@ import { devServerFileWatcher } from './config/integrations/dev-server-file-watc
 import { sitemap } from './config/integrations/sitemap';
 import { satteriBlogExternalLinks } from './config/plugins/satteri-blog-external-links';
 import { satteriBlogImages } from './config/plugins/satteri-blog-images';
+import { satteriBlogTables } from './config/plugins/satteri-blog-tables';
 import { satteriMdxIncludeHeadings } from './config/plugins/satteri-mdx-include-headings';
 import { EDIT_BASE_URL, PROD_ORIGIN } from './src/consts';
+import { prepareOgCache } from './src/pages/open-graph/_shared/og-cache';
 
 import icon from 'astro-icon';
 import svgo from 'vite-plugin-svgo';
@@ -19,6 +21,11 @@ import { fileURLToPath } from 'node:url';
 const PUBLIC_SITE_URL = process.env.PUBLIC_SITE_URL;
 const CF_PAGES_URL = process.env.CF_PAGES_URL;
 const CF_PAGES_BRANCH = process.env.CF_PAGES_BRANCH;
+/**
+ * `scripts/uv-threadpool-size.mjs` keeps the libuv threadpool at least this large. OG cards rasterise
+ * with `renderAsync` on that pool, so fewer threads than concurrent page renders means the cards queue
+ * instead of overlapping.
+ */
 const BUILD_CONCURRENCY = process.env.BUILD_CONCURRENCY ? Number(process.env.BUILD_CONCURRENCY) : 8;
 
 /* Netlify (kept as fallback in case of platform switch): https://docs.netlify.com/configure-builds/environment-variables/#read-only-variables */
@@ -46,6 +53,18 @@ function assertIconOverrideApplied(): AstroIntegration {
 						'from its user components, so our Icon override is inert and any icon outside ' +
 						"Starlight's built-in set would render empty."
 				);
+			},
+		},
+	};
+}
+
+/** Empties an out-of-date OG card cache once, on the main thread, before any worker thread renders a card. */
+function prepareOgCacheOnce(): AstroIntegration {
+	return {
+		name: 'prepare-og-cache-once',
+		hooks: {
+			'astro:build:start': async () => {
+				if (!process.env.SKIP_OG) await prepareOgCache();
 			},
 		},
 	};
@@ -114,7 +133,7 @@ export default defineConfig({
             }),
         ],
     },
-    integrations: [assertIconOverrideApplied(), icon(), devServerFileWatcher([
+    integrations: [assertIconOverrideApplied(), prepareOgCacheOnce(), icon(), devServerFileWatcher([
         './config/**',
         './astro.sidebar.ts',
 		]), starlight({
@@ -183,7 +202,7 @@ export default defineConfig({
         // built in, and `smartPunctuation` replaces `remark-smartypants` — keep `dashes`
         // off so "--" stays literal in CLI snippets, as it always has.
         processor: satteri({
-            hastPlugins: [...satteriMdxIncludeHeadings(), satteriBlogImages(), satteriBlogExternalLinks()],
+            hastPlugins: [...satteriMdxIncludeHeadings(), satteriBlogImages(), satteriBlogExternalLinks(), satteriBlogTables()],
             features: { smartPunctuation: { dashes: false } },
         }),
     },

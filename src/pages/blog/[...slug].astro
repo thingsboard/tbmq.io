@@ -1,6 +1,8 @@
 ---
 import BlogLayout from '../../layouts/BlogLayout.astro';
+import BlogCover from '@components/Blog/BlogCover.astro';
 import Breadcrumbs from '@components/Breadcrumbs.astro';
+import { getImage } from 'astro:assets';
 import { render, type CollectionEntry } from 'astro:content';
 import { getSortedBlogPosts } from '@data/blog/posts';
 import { getAuthor } from '~/data/blog/authors';
@@ -26,6 +28,9 @@ const postUrl = new URL(`/blog/${post.id}/`, Astro.site).href;
 // Separate percent-encoded form for social share query params.
 const postUrlEncoded = encodeURIComponent(postUrl);
 const shareTitle = encodeURIComponent(post.data.title);
+// The cover as shared on social networks and in structured data: 1200px wide, not the original.
+const shareCover = await getImage({ src: post.data.featuredImage, width: 1200 });
+const shareCoverSize = { width: Number(shareCover.attributes.width), height: Number(shareCover.attributes.height) };
 const allPosts = await getSortedBlogPosts();
 const postCategories = new Set(post.data.categories);
 const relatedPosts = allPosts
@@ -49,12 +54,11 @@ const jsonLd = {
 			...(post.data.updatedDate && { dateModified: post.data.updatedDate.toISOString() }),
 			inLanguage: 'en-US',
 			mainEntityOfPage: { '@id': `${postUrl}#webpage` },
-			image: post.data.featuredImage
-				? {
-						'@type': 'ImageObject',
-						url: new URL(post.data.featuredImage, Astro.site).href,
-					}
-				: undefined,
+			image: {
+				'@type': 'ImageObject',
+				url: new URL(shareCover.src, Astro.site).href,
+				...shareCoverSize,
+			},
 			author: author
 				? {
 						'@type': 'Person',
@@ -98,7 +102,8 @@ const jsonLd = {
 <BlogLayout
 	title={post.data.title}
 	description={post.data.description}
-	ogImage={post.data.featuredImage}
+	ogImage={shareCover.src}
+	ogImageSize={shareCoverSize}
 	ogType="article"
 	publishedTime={post.data.date.toISOString()}
 	modifiedTime={post.data.updatedDate?.toISOString()}
@@ -258,7 +263,12 @@ const jsonLd = {
 							{relatedPosts.map((rp) => (
 								<a href={`/blog/${rp.id}/`} class="related-card">
 									<div class="related-card-image">
-										<img src={rp.data.featuredImage} alt={rp.data.featuredImageAlt} loading="lazy" />
+										{/* Three cards across the article from 750px up, one per row below. */}
+										<BlogCover
+											src={rp.data.featuredImage}
+											alt={rp.data.featuredImageAlt}
+											sizes="(min-width: 750px) 280px, calc(100vw - 40px)"
+										/>
 									</div>
 									<div class="related-card-body">
 										<span class="related-card-category">
@@ -281,6 +291,27 @@ const jsonLd = {
 
 <script>
 	import { lockScroll, unlockScroll } from '@util/scroll-lock';
+
+	// A table box is a labelled, keyboard-focusable region only while its table is wider than the box.
+	const tableBoxes = document.querySelectorAll<HTMLElement>('.table-scroll');
+	if (tableBoxes.length) {
+		const syncRegion = (box: HTMLElement) => {
+			if (box.scrollWidth > box.clientWidth) {
+				box.setAttribute('role', 'region');
+				box.setAttribute('aria-label', box.dataset.label ?? 'Table');
+				box.tabIndex = 0;
+			} else {
+				box.removeAttribute('role');
+				box.removeAttribute('aria-label');
+				box.removeAttribute('tabindex');
+			}
+		};
+		const observer = new ResizeObserver((entries) => entries.forEach((e) => syncRegion(e.target as HTMLElement)));
+		tableBoxes.forEach((box) => {
+			syncRegion(box);
+			observer.observe(box);
+		});
+	}
 
 	// TOC links live in both the sticky desktop sidebar and the mobile <details>,
 	// so the same slug can appear twice — setActive() toggles every matching link.
@@ -751,10 +782,15 @@ const jsonLd = {
 			font-weight: $font-weight-semibold;
 		}
 
+		// Added around every table by `satteri-blog-tables`: a wide table scrolls in here.
+		.table-scroll {
+			margin: var(--spacing-6) 0;
+			overflow-x: auto;
+		}
+
 		table {
 			width: 100%;
 			border-collapse: collapse;
-			margin: var(--spacing-6) 0;
 
 			th,
 			td {

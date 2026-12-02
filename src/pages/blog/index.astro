@@ -1,5 +1,6 @@
 ---
 import BlogLayout from '../../layouts/BlogLayout.astro';
+import BlogCover from '@components/Blog/BlogCover.astro';
 import Carousel from '@components/Carousel/Carousel.astro';
 import CarouselSlide from '@components/Carousel/CarouselSlide.astro';
 import { getSortedBlogPosts } from '@data/blog/posts';
@@ -9,6 +10,12 @@ import { BLOG_CATEGORIES, CATEGORY_LABELS } from '~/data/blog/categories';
 import { BLOG_DESCRIPTION, BLOG_NAME, organizationJsonLd } from '~/consts';
 
 const posts = await getSortedBlogPosts();
+
+// Grid: two columns, one below 750px.
+const CARD_SIZES = '(min-width: 750px) min(50vw, 540px), calc(100vw - 32px)';
+// Carousel: from 750px up the cover is cropped to the slide's height and drawn up to 850px wide.
+const CAROUSEL_SIZES = '(min-width: 750px) 800px, calc(100vw - 24px)';
+
 const featuredPosts = posts.filter((p) => !p.data.excludeFromCarousel).slice(0, 5);
 
 // Only categories at least one post uses become filter chips (in
@@ -95,7 +102,14 @@ const blogUrl = new URL('/blog/', Astro.site).href;
 											</a>
 										</div>
 										<div class="carousel__image">
-											<img src={post.data.featuredImage} alt={post.data.featuredImageAlt} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} decoding="async" />
+											{/* `lazy` does not hold back slides 2+ (they sit beside the first); low priority does. */}
+											<BlogCover
+												src={post.data.featuredImage}
+												alt={post.data.featuredImageAlt}
+												sizes={CAROUSEL_SIZES}
+												extraWidths={[1700]}
+												priority={i === 0 ? 'high' : 'low'}
+											/>
 										</div>
 									</div>
 								</CarouselSlide>
@@ -137,7 +151,7 @@ const blogUrl = new URL('/blog/', Astro.site).href;
 							data-categories={post.data.categories.join(' ')}
 						>
 							<div class="post-card__image">
-								<img src={post.data.featuredImage} alt={post.data.featuredImageAlt} loading="lazy" />
+								<BlogCover src={post.data.featuredImage} alt={post.data.featuredImageAlt} sizes={CARD_SIZES} />
 								<div class="post-card__badges">
 									{post.data.categories.slice(0, 2).map((cat) => (
 											<span class="post-card__badge" data-cat={cat}>

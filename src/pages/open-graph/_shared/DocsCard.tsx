@@ -5,6 +5,7 @@
 
 import { Background } from '@root/pages/open-graph/_shared/Background';
 import { Slab } from '@root/pages/open-graph/_shared/Slab';
+import { SpacedLabel } from '@root/pages/open-graph/_shared/SpacedLabel';
 import { StackedLogo } from '@root/pages/open-graph/_shared/StackedLogo';
 import type { DocsProductMeta } from '@root/pages/open-graph/_shared/product-meta';
 import { pickTitleSize } from '@root/pages/open-graph/_shared/text-block';
@@ -39,21 +40,13 @@ export function DocsCard({ meta, eyebrow, title }: DocsCardProps) {
 			<Slab cls={meta.slabClass}>
 				<StackedLogo />
 				{meta.secondaryLabel && (
-					<div
-						style={{
-							marginTop: 20,
-							fontSize: 20,
-							fontWeight: 700,
-							letterSpacing: '0.16em',
-							textTransform: 'uppercase',
-							lineHeight: 1.1,
-							opacity: 0.85,
-							textAlign: 'center',
-							display: 'flex',
-						}}
-					>
-						{meta.secondaryLabel}
-					</div>
+					<SpacedLabel
+						text={meta.secondaryLabel}
+						fontSize={20}
+						spacing={0.16}
+						centered
+						style={{ marginTop: 20, lineHeight: 1.1, opacity: 0.85 }}
+					/>
 				)}
 			</Slab>
 
@@ -68,17 +61,7 @@ export function DocsCard({ meta, eyebrow, title }: DocsCardProps) {
 					flexDirection: 'column',
 				}}
 			>
-				<div
-					style={{
-						fontSize: 21,
-						fontWeight: 700,
-						letterSpacing: '0.16em',
-						textTransform: 'uppercase',
-						opacity: 0.82,
-					}}
-				>
-					{eyebrow}
-				</div>
+				<SpacedLabel text={eyebrow} fontSize={21} spacing={0.16} style={{ opacity: 0.82 }} />
 				<div
 					style={{
 						fontSize: titleSize,

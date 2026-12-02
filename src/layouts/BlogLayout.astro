@@ -8,6 +8,8 @@ interface Props {
 	title: string;
 	description?: string;
 	ogImage?: string;
+	/** Pixel size of `ogImage`, when it is not a 1200×630 card. */
+	ogImageSize?: { width: number; height: number };
 	ogType?: string;
 	publishedTime?: string;
 	modifiedTime?: string;
@@ -19,6 +21,7 @@ const {
 	title,
 	description,
 	ogImage: ogImageProp,
+	ogImageSize,
 	ogType = 'website',
 	publishedTime,
 	modifiedTime,
@@ -37,6 +40,7 @@ const ogImage = ogImageProp ?? getOgImageUrl(Astro.url.pathname);
 	search
 	customTitle={true}
 	ogImage={ogImage}
+	ogImageSize={ogImageSize}
 	ogType={ogType}
 	publishedTime={publishedTime}
 	modifiedTime={modifiedTime}
