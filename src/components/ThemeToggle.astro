@@ -54,8 +54,6 @@
 </theme-toggle>
 
 <script>
-	declare const StarlightThemeProvider: { updatePickers: (theme: string) => void } | undefined;
-
 	type Theme = 'auto' | 'dark' | 'light';
 
 	const storageKey = 'starlight-theme';
@@ -63,12 +61,20 @@
 	const parseTheme = (theme: unknown): Theme =>
 		theme === 'auto' || theme === 'dark' || theme === 'light' ? theme : 'auto';
 
-	const loadTheme = (): Theme =>
-		parseTheme(typeof localStorage !== 'undefined' && localStorage.getItem(storageKey));
+	// With site data blocked, touching `localStorage` throws, `typeof localStorage` included.
+	function loadTheme(): Theme {
+		try {
+			return parseTheme(localStorage.getItem(storageKey));
+		} catch {
+			return 'auto';
+		}
+	}
 
 	function storeTheme(theme: Theme): void {
-		if (typeof localStorage !== 'undefined') {
+		try {
 			localStorage.setItem(storageKey, theme === 'light' || theme === 'dark' ? theme : '');
+		} catch {
+			// Blocked or full: the choice lasts for this page only.
 		}
 	}
 
@@ -90,10 +96,6 @@
 		document.querySelectorAll('theme-toggle').forEach((toggle) => {
 			toggle.setAttribute('data-theme', theme);
 		});
-		// Keep Starlight pickers in sync if they exist
-		if (typeof StarlightThemeProvider !== 'undefined') {
-			StarlightThemeProvider.updatePickers(theme);
-		}
 	}
 
 	matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
@@ -106,9 +108,6 @@
 			const current = loadTheme();
 			// Only theme-aware pages render the switch (`HeaderConfig.themeToggle`): apply the stored preference.
 			applyTheme(current);
-			if (typeof StarlightThemeProvider !== 'undefined') {
-				StarlightThemeProvider.updatePickers(current);
-			}
 
 			this.querySelector('button')?.addEventListener('click', () => {
 				const current = parseTheme(this.getAttribute('data-theme'));

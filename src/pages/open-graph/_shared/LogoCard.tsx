@@ -5,6 +5,7 @@
 
 import { Background } from '@root/pages/open-graph/_shared/Background';
 import { Slab } from '@root/pages/open-graph/_shared/Slab';
+import { SpacedLabel } from '@root/pages/open-graph/_shared/SpacedLabel';
 import { StackedLogo } from '@root/pages/open-graph/_shared/StackedLogo';
 import { pickTitleSize } from '@root/pages/open-graph/_shared/text-block';
 
@@ -29,7 +30,7 @@ export interface LogoCardProps {
 export function LogoCard({ sectionName, sectionTight, eyebrow, title, authorLine }: LogoCardProps) {
 	const titleSize = pickTitleSize(title);
 	const sectionSize = sectionTight ? 22 : 26;
-	const sectionSpacing = sectionTight ? '0.14em' : '0.18em';
+	const sectionSpacing = sectionTight ? 0.14 : 0.18;
 
 	return (
 		<div
@@ -48,21 +49,13 @@ export function LogoCard({ sectionName, sectionTight, eyebrow, title, authorLine
 			<Slab cls="tbmq">
 				<StackedLogo />
 				{sectionName && (
-					<div
-						style={{
-							marginTop: 22,
-							fontSize: sectionSize,
-							fontWeight: 700,
-							letterSpacing: sectionSpacing,
-							textTransform: 'uppercase',
-							lineHeight: 1.1,
-							opacity: 0.92,
-							textAlign: 'center',
-							display: 'flex',
-						}}
-					>
-						{sectionName}
-					</div>
+					<SpacedLabel
+						text={sectionName}
+						fontSize={sectionSize}
+						spacing={sectionSpacing}
+						centered
+						style={{ marginTop: 22, lineHeight: 1.1, opacity: 0.92 }}
+					/>
 				)}
 			</Slab>
 
@@ -76,19 +69,7 @@ export function LogoCard({ sectionName, sectionTight, eyebrow, title, authorLine
 					flexDirection: 'column',
 				}}
 			>
-				{eyebrow && (
-					<div
-						style={{
-							fontSize: 21,
-							fontWeight: 700,
-							letterSpacing: '0.16em',
-							textTransform: 'uppercase',
-							opacity: 0.82,
-						}}
-					>
-						{eyebrow}
-					</div>
-				)}
+				{eyebrow && <SpacedLabel text={eyebrow} fontSize={21} spacing={0.16} style={{ opacity: 0.82 }} />}
 				<div
 					style={{
 						fontSize: titleSize,
