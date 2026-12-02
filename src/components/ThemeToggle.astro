@@ -61,12 +61,20 @@
 	const parseTheme = (theme: unknown): Theme =>
 		theme === 'auto' || theme === 'dark' || theme === 'light' ? theme : 'auto';
 
-	const loadTheme = (): Theme =>
-		parseTheme(typeof localStorage !== 'undefined' && localStorage.getItem(storageKey));
+	// With site data blocked, touching `localStorage` throws, `typeof localStorage` included.
+	function loadTheme(): Theme {
+		try {
+			return parseTheme(localStorage.getItem(storageKey));
+		} catch {
+			return 'auto';
+		}
+	}
 
 	function storeTheme(theme: Theme): void {
-		if (typeof localStorage !== 'undefined') {
+		try {
 			localStorage.setItem(storageKey, theme === 'light' || theme === 'dark' ? theme : '');
+		} catch {
+			// Blocked or full: the choice lasts for this page only.
 		}
 	}
 

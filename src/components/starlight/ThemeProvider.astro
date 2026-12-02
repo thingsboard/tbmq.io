@@ -17,10 +17,15 @@ const forceLight = locals.bsl === true && locals.bslForceLight === true;
 	) : (
 		<script is:inline>
 			(function () {
-				const storedTheme =
-					typeof localStorage !== 'undefined' && localStorage.getItem('starlight-theme');
+				const storedTheme = () => {
+					try {
+						return localStorage.getItem('starlight-theme');
+					} catch {
+						return null;
+					}
+				};
 				const theme =
-					storedTheme ||
+					storedTheme() ||
 					(window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
 				document.documentElement.dataset.theme = theme === 'light' ? 'light' : 'dark';
 			})();
