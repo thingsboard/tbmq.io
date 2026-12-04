@@ -59,9 +59,9 @@ const structuredData =
 		<ThirdPartyScripts />
 	</head>
 	<body>
-		<div class:list={['legal-page', { 'legal-page--markdown': isMarkdownPage }]}>
+		<main class:list={['legal-page', { 'legal-page--markdown': isMarkdownPage }]}>
 			<slot />
-		</div>
+		</main>
 		{/* These pages have no site footer: the legal links and Your Privacy Choices, so consent can be withdrawn here. */}
 		<footer class="legal-footer">
 			<LegalLinks />
