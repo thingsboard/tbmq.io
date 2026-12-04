@@ -47,5 +47,7 @@ const ogImage = ogImageProp ?? getOgImageUrl(Astro.url.pathname);
 	noIndex={noIndex}
 	jsonLd={jsonLd}
 >
-	<slot />
+	<main>
+		<slot />
+	</main>
 </BaseLayout>

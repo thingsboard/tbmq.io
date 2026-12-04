@@ -19,7 +19,7 @@ const linkAttrs = ({ href, id }: InstallLink) => ({
 ---
 
 <BaseLayout forceLightTheme title={title} description={description} pageId="installations" breadcrumb="Installations">
-	<div class="install">
+	<main class="install">
 		<header class="install__container install__intro">
 			<h1 class="install__intro-title">Get TBMQ running</h1>
 			<p class="install__intro-text">
@@ -142,7 +142,7 @@ const linkAttrs = ({ href, id }: InstallLink) => ({
 				);
 			})
 		}
-	</div>
+	</main>
 </BaseLayout>
 
 <style lang="scss">
