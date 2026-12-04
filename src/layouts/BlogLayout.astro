@@ -47,5 +47,8 @@ const ogImage = ogImageProp ?? getOgImageUrl(Astro.url.pathname);
 	noIndex={noIndex}
 	jsonLd={jsonLd}
 >
-	<slot />
+	{/* The one <main> of every blog page: the index, a post and an author page. */}
+	<main>
+		<slot />
+	</main>
 </BaseLayout>
