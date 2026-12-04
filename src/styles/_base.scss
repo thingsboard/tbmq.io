@@ -170,8 +170,6 @@ body {
 // UTILITIES
 // ============================================
 
-// One definition with DataTable's own copy of this class (it needs one on
-// pages that never load this sheet), so the two can't disagree.
 .visually-hidden {
 	@include visually-hidden;
 }
