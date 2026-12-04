@@ -63,8 +63,6 @@ jobs:
       - name: Run Check
         run: pnpm run test
 
-      # Same build: one <main> per page, captions and no empty cells in the
-      # homepage's comparison tables, the UTM script on pages with a sign-up link.
       - name: Check landmarks and tables
         run: pnpm run lint:landmarks
   slugcheck:

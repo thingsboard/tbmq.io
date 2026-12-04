@@ -20,12 +20,10 @@ interface ComparisonGroup {
 
 interface Props {
 	title?: string;
-	/** Appended to each group's caption, visually hidden, so a table lifted out of
-	 *  the page still says what is being compared. */
+	/** Visually hidden end of each group's caption: what is being compared. */
 	captionContext?: string;
 	groups: ComparisonGroup[];
-	/** PE column accent (heading, tick, links). Passed verbatim into an inline
-	 *  style, so CSS `var()` strings work as well as literals. */
+	/** PE column accent; any CSS colour, `var()` included. */
 	peColor?: string;
 	centerTitle?: boolean;
 	bgColor?: string;
@@ -44,10 +42,7 @@ const {
 	fixedMaxWidth = false,
 } = Astro.props;
 
-// The CE and PE columns share one shape; the header card, each table's announced
-// header row and every body cell render from this single descriptor, so the two
-// columns can't drift apart when a new cell state is added.
-// Only the three accessors vary per row; everything else is static config.
+// One descriptor for both edition columns: the header card, the table headers and the cells.
 const EDITION_COLUMNS = [
 	{
 		cellClass: 'col-ce',
@@ -71,16 +66,14 @@ const EDITION_COLUMNS = [
 	},
 ];
 
-// A caption's id is derived from its text, so two groups with one name would
-// render the same id twice.
+// A caption's id comes from its text, so group names must differ.
 const categories = groups.map((group) => group.category);
 const repeated = categories.find((category, i) => categories.indexOf(category) !== i);
 if (repeated) {
 	throw new Error(`ComparisonTable: two groups are named "${repeated}"; give each group its own category.`);
 }
 
-// Announced column headers. The visible labels are the header card above the
-// tables, so each table's own header row renders at zero height (headerHidden).
+// The visible labels are the header card, so each table's own header row is hidden.
 const dtColumns: DataTableColumn[] = [
 	{ label: 'Features', colClass: 'c-feature' },
 	...EDITION_COLUMNS.map((col) => ({ label: col.edition, colClass: col.colClass })),
@@ -97,8 +90,7 @@ const dtColumns: DataTableColumn[] = [
 	<div class:list={['comparison-inner', { 'comparison-inner--fixed': fixedMaxWidth }]}>
 		<h2 class="comparison-title">{title}</h2>
 
-		{/* Visual column labels only — the announced headers live in each table's
-			   hidden thead, so this card must not be read a second time. */}
+		{/* Visual only: each table announces its own headers. */}
 		<div class="comparison-header" aria-hidden="true">
 			<div class="col-feature">Features</div>
 			{EDITION_COLUMNS.map((col) => (
@@ -110,8 +102,7 @@ const dtColumns: DataTableColumn[] = [
 		</div>
 
 		{groups.map((group) => {
-			// A group containing any text-link cell gets wider value columns at mobile.
-			// Column widths are table-wide, so this applies to the whole group.
+			// Text-link cells need wider value columns on phones, and widths are per table.
 			const hasCellLink = group.rows.some((row) => row.ceLinkHref || row.peLinkHref);
 			return (
 				<DataTable
@@ -150,8 +141,6 @@ const dtColumns: DataTableColumn[] = [
 										)
 									) : col.included(row) ? (
 										<>
-											{/* The tick inherits its column's accent via currentColor — see the
-												    .mark colour rules below — so it can't drift from the heading. */}
 											<svg class="mark" width="20" height="20" viewBox="0 0 18 18" fill="none" aria-hidden="true">
 												<circle cx="9" cy="9" r="9" fill="currentColor" fill-opacity="0.08" />
 												<path
@@ -181,16 +170,10 @@ const dtColumns: DataTableColumn[] = [
 	@use 'sass:math';
 	@use '../../styles/variables' as *;
 
-	// The three column widths, as the flex rows these tables replaced laid them out:
-	// each column took its flex share of (content − 40px), and the row's 20px side
-	// padding is folded into the first and last columns so the divider spans the
-	// card. `$content` is the table's width inside the card's 2×4px frame, in px,
-	// and `$value-share` the flex share of a value column (the feature column's is 1).
-	// A percentage of a table depends on its width, so one block is exact only at
-	// its own `$content`; the blocks are spaced to stay within about 2px between.
-	// A calc() containing a percentage is silently dropped on <col>, hence plain
-	// percentages. Also sets how many feature columns wide the row is, for the row
-	// link's overlay.
+	// Column widths of the flex rows these tables replaced, for a table `$content` px wide
+	// whose value columns have flex share `$value-share`. Exact only at that width, so the
+	// blocks are spaced to stay within about 2px. Plain percentages: a calc() holding one
+	// is dropped on <col>.
 	@mixin columns($content, $value-share) {
 		$sum: 1 + 2 * $value-share;
 		$feature: math.div(math.div($content - 40, $sum) + 20, $content) * 100;
@@ -209,24 +192,14 @@ const dtColumns: DataTableColumn[] = [
 		}
 	}
 
-	// CE column accent — one definition read by the heading and its tick, so the
-	// two can't drift apart (the PE pair shares --comparison-pe-color the same way).
 	$ce-accent: #0d417b;
 
-	/* Global, not scoped: the table shell comes from DataTable and Astro hashes
-	   every compound, so scoped rules would stop matching the table, caption and
-	   thead it renders. Every rule nests under .comparison-table so nothing leaks. */
+	// Global: scoped rules cannot match the table shell DataTable renders.
 	.comparison-table {
 		position: relative;
 		width: 100%;
-		// The ::before pseudo uses `width: 100vw` for a full-bleed background.
-		// `100vw` would normally trigger a page-wide horizontal scrollbar
-		// because it includes the vertical scrollbar's gutter; that's
-		// prevented globally by `body { overflow-x: clip }` in _base.scss.
-		// No section-level clip needed here — and importantly, NOT adding
-		// one preserves the skewY(-6deg) variant's vertical bleed into
-		// adjacent sections (an explicit visual intent that section-level
-		// clip would have broken).
+		// 100vw is safe: body clips overflow-x. No clip here, so the skewed variant can bleed
+		// into its neighbours.
 		padding: 100px 1.875rem 6rem;
 		padding-top: 200px;
 		background-color: transparent;
@@ -235,7 +208,6 @@ const dtColumns: DataTableColumn[] = [
 			padding-top: 100px;
 		}
 
-		// Background (renders above section's default background)
 		&::before {
 			content: '';
 			position: absolute;
@@ -305,10 +277,7 @@ const dtColumns: DataTableColumn[] = [
 			border-radius: 4px;
 			height: 84px;
 			margin-bottom: 4px;
-			// Match the body rows' 20px horizontal padding so the flex columns
-			// distribute over the same width. Without this, header columns are
-			// 40px wider than body columns and the header labels sit ~13-18px
-			// to the right of the checkmarks below them.
+			// Same side padding as the body rows, so the labels sit over the ticks.
 			padding: 0 1.25rem;
 
 			.col-feature {
@@ -337,10 +306,6 @@ const dtColumns: DataTableColumn[] = [
 				}
 
 				@media screen and (max-width: 500px) {
-					// Tight CE/PE columns at narrow viewports: smaller flex pushes
-					// them rightward (Features eats the extra space) and brings
-					// the two icon columns closer together. The body columns'
-					// widths below are measured from these shares.
 					flex: 0.18;
 				}
 			}
@@ -367,11 +332,7 @@ const dtColumns: DataTableColumn[] = [
 			}
 		}
 
-		// The white card is drawn as a 4px border rather than padding: a caption is a
-		// sibling of the table's grid box, so the table's own padding, background and
-		// radius never reach it. Splitting the frame across both boxes — and the radius
-		// with it — reproduces the card exactly; the inner corners compute to 4-4 = 0,
-		// matching the square corners of the header bar today.
+		// The card's frame is a border: a caption sits outside the table's padding and background.
 		.comparison-group {
 			width: 100%;
 			table-layout: fixed;
@@ -383,10 +344,7 @@ const dtColumns: DataTableColumn[] = [
 			border-top: 0;
 			border-radius: 0 0 4px 4px;
 
-			// $content per block: the viewport minus the section's side padding (30px,
-			// 20px from 768px down) and the frame, taken near the middle of the range
-			// the block covers. Value columns narrow to 0.3 of the feature column from
-			// 900px down and to 0.18 from 500px, as the header card's do.
+			// $content: the viewport minus the section's side padding and the frame, mid-range.
 			@include columns(1192, 1); // the 1200px card
 
 			@media screen and (max-width: 1100px) {
@@ -425,8 +383,7 @@ const dtColumns: DataTableColumn[] = [
 			}
 		}
 
-		// Was a flex row; a caption is a block box, so the flex centring is dropped and
-		// the alignment made explicit (a caption is centred by default).
+		// A caption is centred by default.
 		.group-caption {
 			padding: 0.625rem 1.25rem;
 			font-weight: $font-weight-medium;
@@ -440,16 +397,13 @@ const dtColumns: DataTableColumn[] = [
 			border-radius: 4px 4px 0 0;
 		}
 
-		// Rows are <tr> now. Padding and the divider live on the cells: a table row
-		// ignores both padding and border in the separated model.
+		// A <tr> takes neither padding nor border here, so the cells carry them.
 		.comparison-group tbody tr {
 			transition: background $transition-base;
 		}
 
 		.comparison-group tbody th,
 		.comparison-group tbody td {
-			// A cell's height is a minimum, so a wrapped label ("X.509 certificate
-			// chain authentication" on a phone) still grows its row.
 			height: 50px;
 			padding: 12px 0;
 			vertical-align: middle;
@@ -468,13 +422,9 @@ const dtColumns: DataTableColumn[] = [
 			border-bottom: none;
 		}
 
-		// The row link lives in the row header, so its accessible name is the feature
-		// label rather than the whole row's text, and is stretched over the row, so a
-		// click anywhere on the row follows it as it did when the row was the link.
-		// The cell, not the row, is the containing block: WebKit does not reliably
-		// honour `position` on a <tr>, and the fallback ancestor would be
-		// .comparison-inner — one row's overlay would then cover every table. So the
-		// overlay starts at the cell and is as many cells wide as the row is.
+		// The link sits in the row header, so its name is the label, and its overlay spans the
+		// row. The cell is the containing block: WebKit does not reliably honour `position`
+		// on a <tr>.
 		.comparison-group tbody th.col-feature {
 			position: relative;
 			font-size: $font-size-sm;
@@ -495,8 +445,7 @@ const dtColumns: DataTableColumn[] = [
 				}
 			}
 
-			// On the label, not the link: a page's own link colour (the homepage's
-			// `#mqtt-broker #content a`) outranks any rule this component can write.
+			// The homepage's own link colour outranks this component, so the label takes the colour.
 			.feature-label {
 				color: #212121;
 			}
@@ -511,8 +460,6 @@ const dtColumns: DataTableColumn[] = [
 			text-align: center;
 			overflow-wrap: break-word;
 
-			// Block and auto margins, not text-align: the tick then centres the same
-			// way whatever `display` the page's base styles give an inline <svg>.
 			.mark {
 				display: block;
 				width: 20px;
@@ -521,8 +468,6 @@ const dtColumns: DataTableColumn[] = [
 			}
 		}
 
-		// Each column's tick takes its column accent (via currentColor on the
-		// inline svg): CE the navy its heading uses, PE whatever peColor is set to.
 		.comparison-group tbody td.col-ce .mark {
 			color: $ce-accent;
 		}
@@ -531,18 +476,12 @@ const dtColumns: DataTableColumn[] = [
 			color: var(--comparison-pe-color);
 		}
 
-		// Hover is gated behind `@media (hover: hover) and (min-width: 901px)`:
-		// - the hover query stops touch devices from firing the effect on
-		//   tap-and-drag (no real hover state),
-		// - the width query stops it from firing on mobile width even in
-		//   Chrome dev-tools' responsive mode (where the primary input
-		//   stays "mouse" and the hover query still resolves to true).
+		// No hover effect on touch or on narrow screens.
 		@media (hover: hover) and (min-width: 901px) {
 			.comparison-group tbody tr[data-row-link]:hover {
 				background-color: #f9f9f9;
 
-				// Font grows but the line box does not: bumping line-height too made the
-				// row taller on hover, so the table shifted under the pointer.
+				// Only the font grows: a taller line would shift the table under the pointer.
 				th.col-feature {
 					font-size: 15px;
 
@@ -552,8 +491,6 @@ const dtColumns: DataTableColumn[] = [
 					}
 				}
 
-				// Centred rather than offset by a constant, so it stays put on the taller
-				// rows that a wrapped label produces.
 				th.col-feature::before {
 					content: '';
 					height: 44px;
@@ -574,8 +511,7 @@ const dtColumns: DataTableColumn[] = [
 		}
 
 		.comparison-group .cell-link {
-			// Above any stretched row-link overlay, so both stay clickable on a row
-			// that has an href as well as cell links.
+			// Above the row link's overlay.
 			position: relative;
 			z-index: 1;
 			font-size: $font-size-sm;
@@ -591,9 +527,7 @@ const dtColumns: DataTableColumn[] = [
 			}
 		}
 
-		// Widths are table-wide, so a group with any text-link cell widens every row in
-		// that group — exact for a single-row group, an accepted shift otherwise.
-		// Same blocks as above, with value columns 0.45 of the feature column.
+		// A group with a text-link cell gets wider value columns on phones.
 		.comparison-group--link-cells {
 			@media screen and (max-width: 500px) {
 				@include columns(417, 0.45);
