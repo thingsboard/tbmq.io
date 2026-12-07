@@ -80,11 +80,11 @@ const productsSubmenu: SubMenu = {
 			name: 'MQTT broker',
 			perColumn: 1,
 			items: [
-				{ href: '/product/', heading: 'TBMQ', description: 'Scalable MQTT broker', badge: 'tbmq' },
+				{ href: '/product/', heading: 'TBMQ', description: 'Production at scale', badge: 'tbmq' },
 				{
 					href: '/product/lite/',
 					heading: 'TBMQ Lite',
-					description: 'Self-contained MQTT broker',
+					description: 'Development and small sites',
 					badge: 'tbmq-lite',
 					tag: LITE_MENU_TAG,
 				},
@@ -141,11 +141,11 @@ const docsSubmenu: SubMenu = {
 			name: 'MQTT broker',
 			perColumn: 1,
 			items: [
-				{ href: '/docs/pe/', heading: 'TBMQ', description: 'Scalable MQTT broker', badge: 'tbmq' },
+				{ href: '/docs/pe/', heading: 'TBMQ', description: 'Production at scale', badge: 'tbmq' },
 				{
 					href: '/docs/lite/',
 					heading: 'TBMQ Lite',
-					description: 'Self-contained MQTT broker',
+					description: 'Development and small sites',
 					badge: 'tbmq-lite',
 					tag: LITE_MENU_TAG,
 				},
