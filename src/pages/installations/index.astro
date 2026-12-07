@@ -8,7 +8,7 @@ import { isExternalHref } from '@util/external-href';
 
 const title = 'Install TBMQ and TBMQ Lite: Docker, Kubernetes, Cloud';
 const description =
-	'Get TBMQ running: try the public live demo, start TBMQ Lite, a self-contained broker with zero external dependencies, or install TBMQ with Docker, Kubernetes or Helm on your servers or in your cloud account.';
+	'Get TBMQ running: try the public live demo, start TBMQ Lite for development, testing and small sites, or install TBMQ for production at scale with Docker, Kubernetes or Helm on your servers or in your cloud account.';
 
 /** Off-site links open in a new tab; a link with an analytics id carries it together with `gtm_button`. */
 const linkAttrs = ({ href, id }: InstallLink) => ({
@@ -22,10 +22,23 @@ const linkAttrs = ({ href, id }: InstallLink) => ({
 	<div class="install">
 		<header class="install__container install__intro">
 			<h1 class="install__intro-title">Get TBMQ running</h1>
-			<p class="install__intro-text">
-				Pick where it runs. The live demo needs nothing installed; TBMQ Lite and TBMQ have a guide for every way they
-				install.
-			</p>
+			<p class="install__intro-text">Which one do you need?</p>
+			<ul class="install__choose">
+				{
+					installSections.map((s) => (
+						<li>
+							<a class="install__choice" href={`#${s.id}`}>
+								<span class="install__choice-fit">{s.fit}</span>
+								<span class="install__choice-name">
+									<ProductTile product={s.tile} size={28} />
+									{s.name}
+									<Icon name="tabler:chevron-right" class="install__choice-arrow" aria-hidden="true" />
+								</span>
+							</a>
+						</li>
+					))
+				}
+			</ul>
 		</header>
 
 		<nav class="install-nav" aria-label="Sections on this page">
@@ -182,6 +195,71 @@ const linkAttrs = ({ href, id }: InstallLink) => ({
 
 		max-width: 65ch;
 		margin: 0 auto;
+	}
+
+	// One card per section, each answering the question a visitor arrives with.
+	.install__choose {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: $spacing-4;
+		margin: $spacing-8 0 0;
+		padding: 0;
+		list-style: none;
+		text-align: start;
+
+		@include media-down(md) {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		li {
+			display: flex;
+		}
+	}
+
+	.install__choice {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		justify-content: space-between;
+		gap: $spacing-4;
+		padding: $spacing-5;
+		border: 1px solid var(--color-border);
+		border-radius: $radius-lg;
+		background: var(--color-bg);
+		color: var(--color-text);
+		text-decoration: none;
+		transition: border-color $transition-fast;
+
+		&:hover {
+			border-color: var(--color-brand);
+		}
+
+		&:focus-visible {
+			outline: 2px solid var(--color-brand);
+			outline-offset: 3px;
+		}
+	}
+
+	.install__choice-fit {
+		@include text-m;
+		line-height: 24px;
+
+		color: var(--color-text-secondary);
+	}
+
+	.install__choice-name {
+		display: inline-flex;
+		align-items: center;
+		gap: $spacing-3;
+		font-size: $font-size-lg;
+		font-weight: $font-weight-bold;
+		color: var(--color-brand);
+
+		:global(.install__choice-arrow) {
+			width: 1.1em;
+			height: 1.1em;
+			margin-inline-start: auto;
+		}
 	}
 
 	// Sticky under the header; stuck, it takes the header's shadow (see the script).

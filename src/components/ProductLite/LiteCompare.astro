@@ -5,24 +5,26 @@ import { Icon } from 'astro-icon/components';
 
 // A cut of the table on docs/lite/lite-vs-tbmq, shortened for the product page; the measured figures are in `LiteGuarantees`.
 // The docs page names this file: a change to a row both show goes in both.
+// Ordered by what a visitor decides on first: what it is for, then scale, then how it runs.
 const rows: { label: string; lite: string; tbmq: string }[] = [
-	{
-		label: 'Deployment',
-		lite: 'One container',
-		tbmq: 'Kafka, PostgreSQL and Valkey beside one or more broker nodes',
-	},
+	{ label: 'Best for', lite: 'Development, testing and small sites', tbmq: 'Production at scale' },
 	{
 		label: 'Scaling and failover',
 		lite: 'One node; several containers are independent brokers',
 		tbmq: 'Horizontal scaling and failover across nodes',
 	},
-	{ label: 'Client types', lite: 'DEVICE', tbmq: 'DEVICE and APPLICATION' },
-	{ label: 'Integrations', lite: 'None', tbmq: 'HTTP, MQTT, Kafka' },
 	{
 		label: 'Throughput',
 		lite: 'Thousands of msg/s',
 		tbmq: 'Millions of msg/s',
 	},
+	{ label: 'Integrations', lite: 'None', tbmq: 'HTTP, MQTT, Kafka' },
+	{
+		label: 'Deployment',
+		lite: 'One container',
+		tbmq: 'Kafka, PostgreSQL and Valkey beside one or more broker nodes',
+	},
+	{ label: 'Client types', lite: 'DEVICE', tbmq: 'DEVICE and APPLICATION' },
 	{ label: 'License', lite: 'Apache 2.0', tbmq: 'Apache 2.0 (Community Edition)' },
 ];
 
@@ -36,7 +38,7 @@ const picks: { name: string; tile: 'tbmq-lite' | 'tbmq'; text: string }[] = [
 	{
 		name: 'A single TBMQ node',
 		tile: 'tbmq',
-		text: 'For APPLICATION clients, integrations, or a backend that must buffer more than a device queue holds while it is offline.',
+		text: 'When your backend applications must catch up on large backlogs after being offline, or you need integrations.',
 	},
 	{
 		name: 'A TBMQ cluster',

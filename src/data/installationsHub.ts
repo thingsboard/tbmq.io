@@ -38,6 +38,8 @@ export interface InstallSection {
 	id: 'live-demo' | 'tbmq' | 'tbmq-lite';
 	name: string;
 	label: string;
+	/** The visitor's question this section answers, on the chooser at the top of the hub. */
+	fit: string;
 	/** Small badge beside the title, e.g. "Beta". */
 	tag?: string;
 	description: string;
@@ -59,7 +61,8 @@ export const installSections: InstallSection[] = [
 	{
 		id: 'live-demo',
 		name: 'Live demo',
-		label: 'Nothing to install',
+		label: 'Try it now, nothing to install',
+		fit: 'Just trying MQTT?',
 		description: 'A public TBMQ broker at demo.tbmq.io: connect any MQTT client, or sign up to open the TBMQ UI.',
 		tile: 'tbmq',
 		band: true,
@@ -78,10 +81,11 @@ export const installSections: InstallSection[] = [
 	{
 		id: 'tbmq-lite',
 		name: 'TBMQ Lite',
-		label: 'Self-contained, one node',
+		label: 'For development, testing and small sites',
+		fit: 'Developing, testing or running a small site?',
 		tag: 'Beta',
 		description:
-			'One container and one data volume, with no Kafka, PostgreSQL or Valkey beside it. For sites that fit one machine, the edge, labs and laptops.',
+			'Your own MQTT broker from one Docker command, with nothing else to set up. It runs on one machine: a laptop, a lab server or an edge gateway.',
 		tile: 'tbmq-lite',
 		primary: { label: 'Installation guide', href: '/docs/lite/installation/' },
 		links: [
@@ -110,9 +114,10 @@ export const installSections: InstallSection[] = [
 	{
 		id: 'tbmq',
 		name: 'TBMQ',
-		label: 'Self-managed, one node to a cluster',
+		label: 'For production at scale',
+		fit: 'Going to production at scale?',
 		description:
-			'The broker on Kafka, Valkey and PostgreSQL: one container set to evaluate or develop, a cluster of broker nodes for production.',
+			'High availability, and room to grow from one server to a cluster for millions of devices, with integrations for your backend. Community Edition is open source; Professional Edition adds enterprise features and support.',
 		tile: 'tbmq',
 		primary: { label: 'Installation guide', href: `${PE}/`, id: 'TryItNow_TBMQ_Install_PE' },
 		links: [

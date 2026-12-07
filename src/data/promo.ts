@@ -21,8 +21,8 @@ export const PROMO_SLIDE: PromoSlide | undefined = {
 	href: '/product/lite/',
 	announces: 'tbmq-lite',
 	hideUnder: ['/product/lite/', '/docs/lite/'],
-	lead: '<strong>TBMQ Lite</strong> (beta): a self-contained MQTT broker with ',
-	tail: 'zero external dependencies',
+	lead: '<strong>TBMQ Lite</strong> (beta): an MQTT broker for development, testing and ',
+	tail: 'small sites',
 };
 
 /**
