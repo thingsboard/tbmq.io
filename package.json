@@ -20,6 +20,7 @@
     "lint:linkcheck:nobuild": "node --experimental-transform-types ./scripts/lint-linkcheck.ts",
     "lint:slugcheck": "node ./scripts/lint-slugcheck.mjs",
     "lint:toc": "node ./scripts/lint-toc.mjs",
+    "lint:landmarks": "node ./scripts/lint-landmarks.ts",
     "lint:eslint": "eslint .",
     "lint:steps": "node --experimental-transform-types ./scripts/lint-steps.ts",
     "lint:redirects": "node --experimental-transform-types ./scripts/check-redirect-chains.ts",

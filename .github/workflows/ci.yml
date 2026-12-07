@@ -62,6 +62,9 @@ jobs:
 
       - name: Run Check
         run: pnpm run test
+
+      - name: Check landmarks and tables
+        run: pnpm run lint:landmarks
   slugcheck:
     name: Check for Mismatched Slugs
     runs-on: ubuntu-latest

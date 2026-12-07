@@ -33,6 +33,7 @@ pnpm lint:linkcheck   # Link validation (runs a build first)
 pnpm lint:linkcheck:nobuild  # Link validation (skip build)
 pnpm lint:slugcheck   # Validate slugs match across languages
 pnpm lint:steps       # Validate <Steps> usage in docs
+pnpm lint:landmarks   # One <main> per page, marketing table integrity, UTM script on pages with sign-up links (needs a build)
 pnpm lint:redirects   # Detect redirect chains
 pnpm format           # Format with Prettier
 pnpm generate:redirects      # Regenerate public/_redirects + public/redirects.json
@@ -119,6 +120,7 @@ Props and usage live in each component file under `src/components/`. Commonly us
 - **ConditionalHeading** — TOC-aware heading for use inside JSX conditionals in `_includes`
 - **InstallOptionGrid** / **GuideLinkPanels** / **DowntimeModes** (`src/components/Installations/`) — installation index cards, grouped links to each deployment guide, and the two upgrade-downtime cards
 - **DocLink** — product-aware internal links (always use instead of bare markdown links)
+- **DataTable** — upstream's semantic shell for comparison tables (caption → optional colgroup → `th scope="col"` header → tbody slot); callers pass `<tr>` rows whose first cell is `<th scope="row">`. `Landing/ComparisonTable.astro` (the homepage's CE/PE table) is the one caller. Styling contract: the caller's `<style>` must be `is:global`, nested under the caller's own class — scoped rules cannot match the shell DataTable renders. A value shown only as an icon needs a `<span class="visually-hidden">` beside it; `lint:landmarks` fails on an empty cell
 - **LearnLink** — links from the docs into the `/mqtt/` learn hub; takes the topic `slug`, not a path, and fails the build on an unknown one (always use instead of bare `[…](/mqtt/…/)` links)
 - **Code blocks** — `maxLines`, `collapsible`, `wrap`, `download='file.ext'` meta options; `<Code>` component for dynamic code
 
@@ -311,5 +313,7 @@ Per-page OG cards (1200×630 PNG) are generated at build time by Satori + Resvg.
 ## CI Checks
 
 GitHub Actions runs: `astro check`, `eslint`, `slugcheck`.
+
+`lint:landmarks` needs a build and runs in the `test` job, after the build that job already makes (on thingsboard.io it is still run by hand). It asserts exactly one `<main>` per built page, that the homepage's comparison tables keep captions and carry every value as text, and that every page linking to a License Portal sign-up entry loads the `UtmTracker.astro` script. All three defects are silent: the page builds, typechecks and lints clean.
 
 `lint:linkcheck` runs in a separate CI pipeline (not GitHub Actions) because it needs a full build. It must also pass before a PR can merge — so run it locally before requesting review, especially when adding, renaming, or removing pages, changing redirects, or editing internal links. Use `pnpm lint:linkcheck` for a clean check, or `pnpm lint:linkcheck:nobuild` if you already produced a build in this session.

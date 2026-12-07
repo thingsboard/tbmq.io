@@ -1,4 +1,7 @@
 ---
+import DataTable from '@components/DataTable.astro';
+import type { DataTableColumn } from '@models/data-table';
+
 interface ComparisonRow {
 	label: string;
 	href?: string;
@@ -17,9 +20,10 @@ interface ComparisonGroup {
 
 interface Props {
 	title?: string;
+	/** Visually hidden end of each group's caption: what is being compared. */
+	captionContext?: string;
 	groups: ComparisonGroup[];
-	/** PE column accent (heading, tick, links). Passed verbatim into an inline
-	 *  style, so CSS `var()` strings work as well as literals. */
+	/** PE column accent; any CSS colour, `var()` included. */
 	peColor?: string;
 	centerTitle?: boolean;
 	bgColor?: string;
@@ -29,6 +33,7 @@ interface Props {
 
 const {
 	title = 'Feature comparison',
+	captionContext = 'TBMQ Community Edition compared with Professional Edition',
 	groups,
 	peColor = 'var(--color-brand)',
 	centerTitle = false,
@@ -37,13 +42,11 @@ const {
 	fixedMaxWidth = false,
 } = Astro.props;
 
-// The CE and PE columns share one shape; the header row and every body cell
-// render from this single descriptor so the two columns — and their visible
-// vs. sr-only edition labels — can't drift apart when a new cell state is added.
-// Only the three accessors vary per row; everything else is static config.
+// One descriptor for both edition columns: the header card, the table headers and the cells.
 const EDITION_COLUMNS = [
 	{
-		colClass: 'col-ce',
+		cellClass: 'col-ce',
+		colClass: 'c-ce',
 		edition: 'Community Edition',
 		abbreviation: 'CE',
 		linkClass: 'cell-link',
@@ -52,7 +55,8 @@ const EDITION_COLUMNS = [
 		linkHref: (row: ComparisonRow) => row.ceLinkHref,
 	},
 	{
-		colClass: 'col-pe',
+		cellClass: 'col-pe',
+		colClass: 'c-pe',
 		edition: 'Professional Edition',
 		abbreviation: 'PE',
 		linkClass: 'cell-link pe-link',
@@ -60,6 +64,19 @@ const EDITION_COLUMNS = [
 		text: (row: ComparisonRow) => row.peText,
 		linkHref: (row: ComparisonRow) => row.peLinkHref,
 	},
+];
+
+// A caption's id comes from its text, so group names must differ.
+const categories = groups.map((group) => group.category);
+const repeated = categories.find((category, i) => categories.indexOf(category) !== i);
+if (repeated) {
+	throw new Error(`ComparisonTable: two groups are named "${repeated}"; give each group its own category.`);
+}
+
+// The visible labels are the header card, so each table's own header row is hidden.
+const dtColumns: DataTableColumn[] = [
+	{ label: 'Features', colClass: 'c-feature' },
+	...EDITION_COLUMNS.map((col) => ({ label: col.edition, colClass: col.colClass })),
 ];
 ---
 
@@ -73,97 +90,116 @@ const EDITION_COLUMNS = [
 	<div class:list={['comparison-inner', { 'comparison-inner--fixed': fixedMaxWidth }]}>
 		<h2 class="comparison-title">{title}</h2>
 
-		<div class="comparison-header">
+		{/* Visual only: each table announces its own headers. */}
+		<div class="comparison-header" aria-hidden="true">
 			<div class="col-feature">Features</div>
-			{
-				EDITION_COLUMNS.map((col) => (
-					<div class={col.colClass}>
-						<span class="long">{col.edition}</span>
-						<span class="short">{col.abbreviation}</span>
-					</div>
-				))
-			}
+			{EDITION_COLUMNS.map((col) => (
+				<div class={col.cellClass}>
+					<span class="long">{col.edition}</span>
+					<span class="short">{col.abbreviation}</span>
+				</div>
+			))}
 		</div>
 
-		{
-			groups.map((group) => (
-				<div class="comparison-group">
-					<div class="group-header">
-						<span>{group.category}</span>
-					</div>
-					{group.rows.map((row) => {
-						const Tag = row.href ? 'a' : 'div';
-						return (
-							<Tag
-								href={row.href}
-								target={row.href?.startsWith('http') ? '_blank' : undefined}
-								rel={row.href?.startsWith('http') ? 'noopener noreferrer' : undefined}
-								class="comparison-row"
-							>
-								<div class="col-feature">{row.label}</div>
-								{EDITION_COLUMNS.map((col) => (
-									<div class={col.colClass}>
-										{col.text(row) ? (
-											col.linkHref(row) ? (
-												<a href={col.linkHref(row)} target="_blank" rel="noopener noreferrer" class={col.linkClass}>
-													{col.text(row)}
-												</a>
-											) : (
-												<span>{col.text(row)}</span>
-											)
-										) : col.included(row) ? (
-											<>
-												{/* The tick inherits its column's accent via currentColor — see the
-												    .mark colour rules below — so it can't drift from the heading. */}
-												<svg class="mark" width="20" height="20" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-													<circle cx="9" cy="9" r="9" fill="currentColor" fill-opacity="0.08" />
-													<path
-														d="M4.92725 9.58194L7.25466 11.9093L13.0732 6.09082"
-														stroke="currentColor"
-														stroke-width="2"
-														stroke-linecap="round"
-														stroke-linejoin="round"
-													/>
-												</svg>
-												<span class="sr-only">Included in {col.edition}</span>
-											</>
+		{groups.map((group) => {
+			// Text-link cells need wider value columns on phones, and widths are per table.
+			const hasCellLink = group.rows.some((row) => row.ceLinkHref || row.peLinkHref);
+			return (
+				<DataTable
+					caption={group.category}
+					captionSr={` — ${captionContext}`}
+					captionVisible={true}
+					captionClass="group-caption"
+					columns={dtColumns}
+					headerHidden={true}
+					class={`comparison-group${hasCellLink ? ' comparison-group--link-cells' : ''}`}
+				>
+					{group.rows.map((row) => (
+						<tr data-row-link={row.href ? 'true' : undefined}>
+							<th scope="row" class="col-feature">
+								{row.href ? (
+									<a
+										href={row.href}
+										target={row.href.startsWith('http') ? '_blank' : undefined}
+										rel={row.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+									>
+										<span class="feature-label">{row.label}</span>
+									</a>
+								) : (
+									row.label
+								)}
+							</th>
+							{EDITION_COLUMNS.map((col) => (
+								<td class={col.cellClass}>
+									{col.text(row) ? (
+										col.linkHref(row) ? (
+											<a href={col.linkHref(row)} target="_blank" rel="noopener noreferrer" class={col.linkClass}>
+												{col.text(row)}
+											</a>
 										) : (
-											<>
-												<span class="empty" aria-hidden="true">
-													&nbsp;
-												</span>
-												<span class="sr-only">Not included in {col.edition}</span>
-											</>
-										)}
-									</div>
-								))}
-							</Tag>
-						);
-					})}
-				</div>
-			))
-		}
+											<span>{col.text(row)}</span>
+										)
+									) : col.included(row) ? (
+										<>
+											<svg class="mark" width="20" height="20" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+												<circle cx="9" cy="9" r="9" fill="currentColor" fill-opacity="0.08" />
+												<path
+													d="M4.92725 9.58194L7.25466 11.9093L13.0732 6.09082"
+													stroke="currentColor"
+													stroke-width="2"
+													stroke-linecap="round"
+													stroke-linejoin="round"
+												/>
+											</svg>
+											<span class="visually-hidden">Yes</span>
+										</>
+									) : (
+										<span class="visually-hidden">No</span>
+									)}
+								</td>
+							))}
+						</tr>
+					))}
+				</DataTable>
+			);
+		})}
 	</div>
 </section>
 
-<style lang="scss">
+<style lang="scss" is:global>
+	@use 'sass:math';
 	@use '../../styles/variables' as *;
 
-	// CE column accent — one definition read by the heading and its tick, so the
-	// two can't drift apart (the PE pair shares --comparison-pe-color the same way).
+	// Column widths of the flex rows these tables replaced, for a table `$content` px wide
+	// whose value columns have flex share `$value-share`. Exact only at that width, so the
+	// blocks are spaced to stay within about 2px. Plain percentages: a calc() holding one
+	// is dropped on <col>.
+	@mixin columns($content, $value-share) {
+		$sum: 1 + 2 * $value-share;
+		$feature: math.div(math.div($content - 40, $sum) + 20, $content) * 100;
+		$ce: math.div(math.div(($content - 40) * $value-share, $sum), $content) * 100;
+
+		--row-per-feature: #{math.div(100, $feature)};
+
+		.c-feature {
+			width: $feature * 1%;
+		}
+		.c-ce {
+			width: $ce * 1%;
+		}
+		.c-pe {
+			width: (100 - $feature - $ce) * 1%;
+		}
+	}
+
 	$ce-accent: #0d417b;
 
+	// Global: scoped rules cannot match the table shell DataTable renders.
 	.comparison-table {
 		position: relative;
 		width: 100%;
-		// The ::before pseudo uses `width: 100vw` for a full-bleed background.
-		// `100vw` would normally trigger a page-wide horizontal scrollbar
-		// because it includes the vertical scrollbar's gutter; that's
-		// prevented globally by `body { overflow-x: clip }` in _base.scss.
-		// No section-level clip needed here — and importantly, NOT adding
-		// one preserves the skewY(-6deg) variant's vertical bleed into
-		// adjacent sections (an explicit visual intent that section-level
-		// clip would have broken).
+		// 100vw is safe: body clips overflow-x. No clip here, so the skewed variant can bleed
+		// into its neighbours.
 		padding: 100px 1.875rem 6rem;
 		padding-top: 200px;
 		background-color: transparent;
@@ -172,7 +208,6 @@ const EDITION_COLUMNS = [
 			padding-top: 100px;
 		}
 
-		// Background (renders above section's default background)
 		&::before {
 			content: '';
 			position: absolute;
@@ -199,210 +234,220 @@ const EDITION_COLUMNS = [
 		@media screen and (max-width: 768px) {
 			padding: 3rem 1.25rem;
 		}
-	}
 
-	.comparison-inner {
-		position: relative;
-		z-index: 1;
-		max-width: 1200px;
-		margin: 0 auto;
+		.comparison-inner {
+			position: relative;
+			z-index: 1;
+			max-width: 1200px;
+			margin: 0 auto;
 
-		@media screen and (min-width: 1500px) {
-			max-width: 1400px;
-		}
-
-		&--fixed {
 			@media screen and (min-width: 1500px) {
-				max-width: 1200px;
+				max-width: 1400px;
+			}
+
+			&--fixed {
+				@media screen and (min-width: 1500px) {
+					max-width: 1200px;
+				}
 			}
 		}
-	}
 
-	.comparison-title {
-		font-size: $font-size-4xl;
-		font-weight: $font-weight-medium;
-		line-height: 1.33;
-		color: #202020;
-		margin: 0 0 2rem;
-		text-align: left;
+		.comparison-title {
+			font-size: $font-size-4xl;
+			font-weight: $font-weight-medium;
+			line-height: 1.33;
+			color: #202020;
+			margin: 0 0 2rem;
+			text-align: left;
 
-		[data-center-title] & {
+			@media screen and (max-width: 900px) {
+				font-size: $font-size-3xl;
+			}
+		}
+
+		&[data-center-title] .comparison-title {
 			text-align: center;
 		}
 
-		@media screen and (max-width: 900px) {
-			font-size: $font-size-3xl;
-		}
-	}
+		.comparison-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			background-color: $color-white;
+			border-radius: 4px;
+			height: 84px;
+			margin-bottom: 4px;
+			// Same side padding as the body rows, so the labels sit over the ticks.
+			padding: 0 1.25rem;
 
-	.comparison-header {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		background-color: $color-white;
-		border-radius: 4px;
-		height: 84px;
-		margin-bottom: 4px;
-		// Match the body rows' 20px horizontal padding so the flex columns
-		// distribute over the same width. Without this, header columns are
-		// 40px wider than body columns and the header labels sit ~13-18px
-		// to the right of the checkmarks below them.
-		padding: 0 1.25rem;
+			.col-feature {
+				flex: 1;
+				font-size: $font-size-2xl;
+				font-weight: $font-weight-medium;
+				line-height: 2.25rem;
+				color: $color-text-primary;
 
-		.col-feature {
-			flex: 1;
-			font-size: $font-size-2xl;
-			font-weight: $font-weight-medium;
-			line-height: 2.25rem;
-			color: $color-text-primary;
-
-			@media screen and (max-width: 900px) {
-				margin-left: 0;
-				text-align: left;
-			}
-		}
-
-		.col-ce {
-			flex: 1;
-			text-align: center;
-			font-size: $font-size-2xl;
-			font-weight: $font-weight-medium;
-			line-height: 2.25rem;
-			color: $ce-accent;
-
-			@media screen and (max-width: 900px) {
-				flex: 0.3;
+				@media screen and (max-width: 900px) {
+					margin-left: 0;
+					text-align: left;
+				}
 			}
 
-			@media screen and (max-width: 500px) {
-				// Tight CE/PE columns at narrow viewports: smaller flex pushes
-				// them rightward (Features eats the extra space) and brings
-				// the two icon columns closer together. Must match the body
-				// row .col-ce flex so headers sit centered above the
-				// checkmarks below.
-				flex: 0.18;
-			}
-		}
+			.col-ce,
+			.col-pe {
+				flex: 1;
+				text-align: center;
+				font-size: $font-size-2xl;
+				font-weight: $font-weight-medium;
+				line-height: 2.25rem;
 
-		.col-pe {
-			flex: 1;
-			text-align: center;
-			font-size: $font-size-2xl;
-			font-weight: $font-weight-medium;
-			line-height: 2.25rem;
-			color: var(--comparison-pe-color);
+				@media screen and (max-width: 900px) {
+					flex: 0.3;
+				}
 
-			@media screen and (max-width: 900px) {
-				flex: 0.3;
+				@media screen and (max-width: 500px) {
+					flex: 0.18;
+				}
 			}
 
-			@media screen and (max-width: 500px) {
-				flex: 0.18;
+			.col-ce {
+				color: $ce-accent;
 			}
-		}
 
-		.short {
-			display: none;
-		}
+			.col-pe {
+				color: var(--comparison-pe-color);
+			}
 
-		@media screen and (max-width: 900px) {
-			.long {
+			.short {
 				display: none;
 			}
-			.short {
-				display: inline;
+
+			@media screen and (max-width: 900px) {
+				.long {
+					display: none;
+				}
+				.short {
+					display: inline;
+				}
 			}
 		}
-	}
 
-	.comparison-group {
-		background-color: $color-white;
-		border-radius: 4px;
-		padding: 4px;
-		margin-bottom: 4px;
-	}
+		// The card's frame is a border: a caption sits outside the table's padding and background.
+		.comparison-group {
+			width: 100%;
+			table-layout: fixed;
+			border-collapse: separate;
+			border-spacing: 0;
+			margin-bottom: 4px;
+			background-color: $color-white;
+			border: 4px solid $color-white;
+			border-top: 0;
+			border-radius: 0 0 4px 4px;
 
-	.group-header {
-		display: flex;
-		align-items: center;
-		padding: 0.625rem 1.25rem;
-		font-weight: $font-weight-medium;
-		font-size: 1.125rem;
-		line-height: 1.875rem;
-		color: #3b3c3c;
-		background-color: #f5f9f8;
-		border-bottom: none;
-	}
+			// $content: the viewport minus the section's side padding and the frame, mid-range.
+			@include columns(1192, 1); // the 1200px card
 
-	.comparison-row {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		padding: 12px 20px;
-		// `min-height` (not `max-height`) so single-line rows keep their
-		// comfortable 50px baseline but multi-line wrapped labels
-		// ("X.509 certificate chain authentication", "MQTT sessions and
-		// subscriptions management" on mobile) can grow to fit instead
-		// of overflowing past their border-bottom into the next row.
-		min-height: 50px;
-		border-bottom: 2px solid #e0e0e0;
-		text-decoration: none;
-		text-decoration-color: #212121;
-		position: relative;
-		transition: background $transition-base;
+			@media screen and (max-width: 1100px) {
+				@include columns(925, 1);
+			}
 
-		&:last-child {
+			@media screen and (max-width: 900px) {
+				@include columns(766, 0.3);
+			}
+
+			@media screen and (max-width: 768px) {
+				@include columns(646, 0.3);
+			}
+
+			@media screen and (max-width: 620px) {
+				@include columns(512, 0.3);
+			}
+
+			@media screen and (max-width: 500px) {
+				@include columns(417, 0.18);
+			}
+
+			@media screen and (max-width: 430px) {
+				@include columns(367, 0.18);
+			}
+
+			@media screen and (max-width: 400px) {
+				@include columns(312, 0.18);
+			}
+		}
+
+		// The 1400px card exists only without fixedMaxWidth, so its widths do too.
+		@media screen and (min-width: 1500px) {
+			.comparison-inner:not(.comparison-inner--fixed) .comparison-group {
+				@include columns(1392, 1);
+			}
+		}
+
+		// A caption is centred by default.
+		.group-caption {
+			padding: 0.625rem 1.25rem;
+			font-weight: $font-weight-medium;
+			font-size: 1.125rem;
+			line-height: 1.875rem;
+			color: #3b3c3c;
+			background-color: #f5f9f8;
+			text-align: left;
+			border: 4px solid $color-white;
+			border-bottom: 0;
+			border-radius: 4px 4px 0 0;
+		}
+
+		// A <tr> takes neither padding nor border here, so the cells carry them.
+		.comparison-group tbody tr {
+			transition: background $transition-base;
+		}
+
+		.comparison-group tbody th,
+		.comparison-group tbody td {
+			height: 50px;
+			padding: 12px 0;
+			vertical-align: middle;
+			border-bottom: 2px solid #e0e0e0;
+		}
+
+		.comparison-group tbody th {
+			padding-left: 20px;
+		}
+		.comparison-group tbody td:last-child {
+			padding-right: 20px;
+		}
+
+		.comparison-group tbody tr:last-child > * {
+			height: 48px;
 			border-bottom: none;
-			min-height: 48px;
 		}
 
-		// Hover is gated behind `@media (hover: hover) and (min-width: 901px)`:
-		// - the hover query stops touch devices from firing the effect on
-		//   tap-and-drag (no real hover state),
-		// - the width query stops it from firing on mobile width even in
-		//   Chrome dev-tools' responsive mode (where the primary input
-		//   stays "mouse" and the hover query still resolves to true).
-		// On narrow viewports the multi-line wrapped labels are tall
-		// enough that the +1px font-grow + line-height: 28px overflows
-		// the row's 50px max-height and overlaps neighbors.
-		@media (hover: hover) and (min-width: 901px) {
-			&[href]:hover {
-				background-color: #f9f9f9;
-				text-decoration: underline;
-				text-decoration-color: #212121;
-
-				&::before {
-					content: '';
-					height: 44px;
-					display: block;
-					border: 1px solid #00695c;
-					position: absolute;
-					left: 0;
-				}
-
-				.col-feature {
-					font-size: 15px;
-					line-height: 28px;
-				}
-
-				.col-ce .mark,
-				.col-pe .mark {
-					width: 24px;
-					height: 24px;
-				}
-			}
-		}
-
-		.col-feature {
-			flex: 1;
+		// The link sits in the row header, so its name is the label, and its overlay spans the
+		// row. The cell is the containing block: WebKit does not reliably honour `position`
+		// on a <tr>.
+		.comparison-group tbody th.col-feature {
+			position: relative;
 			font-size: $font-size-sm;
 			font-weight: $font-weight-normal;
 			line-height: 1.5rem;
 			color: #212121;
+			text-align: left;
 			transition: font-size 0.3s;
 
-			@media screen and (max-width: 900px) {
-				padding-right: 0;
+			a {
+				text-decoration: none;
+
+				&::after {
+					content: '';
+					position: absolute;
+					inset: 0 auto 0 0;
+					width: calc(100% * var(--row-per-feature));
+				}
+			}
+
+			// The homepage's own link colour outranks this component, so the label takes the colour.
+			.feature-label {
+				color: #212121;
 			}
 
 			@media screen and (max-width: 500px) {
@@ -410,61 +455,65 @@ const EDITION_COLUMNS = [
 			}
 		}
 
-		.col-ce,
-		.col-pe {
-			flex: 1;
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			// Allow shrinking + text wrap so cells with free-form text
-			// (e.g. "Coming soon", "Advanced (coming soon)") don't
-			// overflow the column border on narrow viewports.
-			min-width: 0;
+		.comparison-group tbody td.col-ce,
+		.comparison-group tbody td.col-pe {
 			text-align: center;
 			overflow-wrap: break-word;
 
 			.mark {
+				display: block;
 				width: 20px;
 				height: 20px;
-				// `.col-ce` is itself a flex container, and the parent row has
-				// `min-width: 0` on this cell so the cell can collapse when a
-				// neighbour row contains an unbreakable token like
-				// "(MQTT/CoAP/HTTP/SNMP/LWM2M)". Without `flex-shrink: 0`,
-				// the svg's default flex-shrink: 1 lets it shrink with the cell
-				// and the tick renders smaller in that row only.
-				flex-shrink: 0;
+				margin-inline: auto;
 			}
+		}
 
-			@media screen and (max-width: 900px) {
-				flex: 0.3;
-			}
+		.comparison-group tbody td.col-ce .mark {
+			color: $ce-accent;
+		}
 
-			@media screen and (max-width: 500px) {
-				// Mirror the header CE/PE flex so icon cells stay narrow and
-				// right-aligned at mobile.
-				flex: 0.18;
+		.comparison-group tbody td.col-pe .mark {
+			color: var(--comparison-pe-color);
+		}
 
-				// Cells with link text (e.g. "Community", "Advanced + SLA"
-				// in the Support Model row) widen to keep the labels from
-				// overflowing into each other. Icon-only cells stay at 0.18
-				// so checkmarks remain tightly grouped under the headers.
-				&:has(.cell-link) {
-					flex: 0.45;
+		// No hover effect on touch or on narrow screens.
+		@media (hover: hover) and (min-width: 901px) {
+			.comparison-group tbody tr[data-row-link]:hover {
+				background-color: #f9f9f9;
+
+				// Only the font grows: a taller line would shift the table under the pointer.
+				th.col-feature {
+					font-size: 15px;
+
+					a {
+						text-decoration: underline;
+						text-decoration-color: #212121;
+					}
+				}
+
+				th.col-feature::before {
+					content: '';
+					height: 44px;
+					display: block;
+					border: 1px solid #00695c;
+					position: absolute;
+					left: 0;
+					top: 50%;
+					transform: translateY(-50%);
+				}
+
+				td.col-ce .mark,
+				td.col-pe .mark {
+					width: 24px;
+					height: 24px;
 				}
 			}
 		}
 
-		// Each column's tick takes its column accent (via currentColor on the
-		// inline svg): CE the navy its heading uses, PE whatever peColor is set to.
-		.col-ce .mark {
-			color: $ce-accent;
-		}
-
-		.col-pe .mark {
-			color: var(--comparison-pe-color);
-		}
-
-		.cell-link {
+		.comparison-group .cell-link {
+			// Above the row link's overlay.
+			position: relative;
+			z-index: 1;
 			font-size: $font-size-sm;
 			color: $color-primary;
 			text-decoration: none;
@@ -475,6 +524,21 @@ const EDITION_COLUMNS = [
 
 			&.pe-link {
 				color: var(--comparison-pe-color);
+			}
+		}
+
+		// A group with a text-link cell gets wider value columns on phones.
+		.comparison-group--link-cells {
+			@media screen and (max-width: 500px) {
+				@include columns(417, 0.45);
+			}
+
+			@media screen and (max-width: 430px) {
+				@include columns(367, 0.45);
+			}
+
+			@media screen and (max-width: 400px) {
+				@include columns(312, 0.45);
 			}
 		}
 	}
